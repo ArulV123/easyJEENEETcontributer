@@ -6,6 +6,7 @@
 <title>EasyJEENEET — Upload Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   :root{
     --ink:#0F1720; --ink-soft:#1B2733;
@@ -717,9 +718,9 @@
       <div class="modal-title">Add photos of your sheet</div>
       <div class="page-strip" id="pageStrip"></div>
       <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
-        Tap to choose a photo from your device<br><span style="font-size:11px;">JPG or PNG · add more than one if your sheet spans several pages</span>
+        Tap to choose photos or a PDF from your device<br><span style="font-size:11px;">JPG, PNG, or PDF · a multi-page PDF will be split into pages automatically, in order</span>
       </div>
-      <input type="file" accept="image/*" class="file-input" id="fileInput" multiple>
+      <input type="file" accept="image/*,application/pdf" class="file-input" id="fileInput" multiple>
       <div class="field-label">Title</div>
       <input type="text" class="text-input" id="sheetTitle" placeholder="e.g. Rotational Motion — all formulas">
       <div class="field-label">Other names <span style="text-transform:none; letter-spacing:0; color:var(--text-muted); font-weight:400;">(optional)</span></div>
@@ -2553,6 +2554,53 @@ async function fitImageToBudget(file, budget){
   return dataUrl;
 }
 
+if(window['pdfjsLib']){
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+// Renders every page of a PDF file to a JPEG data URL, in document order, each
+// fit to the same per-page byte budget used for photo uploads. Returns an
+// array of data URLs (page 1 first).
+async function renderPdfPagesToImages(file, perPageBudget){
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const results = [];
+  for(let pageNum = 1; pageNum <= pdf.numPages; pageNum++){
+    const page = await pdf.getPage(pageNum);
+    const baseViewport = page.getViewport({ scale: 1 });
+    const targetDim = 2200;
+    let scale = targetDim / Math.max(baseViewport.width, baseViewport.height);
+    let viewport = page.getViewport({ scale });
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    await page.render({ canvasContext: ctx, viewport }).promise;
+
+    let quality = 0.92;
+    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+    let attempts = 0;
+    while(dataUrl.length > perPageBudget && attempts < 14){
+      attempts++;
+      if(quality > 0.5){
+        quality -= 0.08;
+      } else {
+        scale *= 0.85;
+        viewport = page.getViewport({ scale });
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        quality = 0.85;
+      }
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
+    }
+    results.push(dataUrl);
+  }
+  return results;
+}
+
 const MAX_PAGES = 8;
 const pageStrip = document.getElementById('pageStrip');
 
@@ -2572,44 +2620,74 @@ fileInput.addEventListener('change', (e)=>{
   const files = Array.from(e.target.files || []);
   if(!files.length) return;
 
-  const room = MAX_PAGES - uploadState.images.length;
-  if(room <= 0){
-    toast(`You can add up to ${MAX_PAGES} pages per sheet`, true);
-    fileInput.value = '';
-    return;
-  }
-  const toProcess = files.slice(0, room);
-  if(files.length > room){
-    toast(`Only added ${room} more — ${MAX_PAGES} pages max per sheet`, true);
-  }
+  // Share the document's total byte budget evenly across the max page count,
+  // leaving room for the other fields (title, exam, subject, etc).
+  const perPageBudget = Math.floor((FIRESTORE_DOC_LIMIT * 0.9) / MAX_PAGES);
 
-  toProcess.forEach((file)=>{
-    if(!file.type.startsWith('image/')){
-      toast("Please choose an image file", true);
-      return;
+  // Process files strictly in the order they were selected. For a PDF, its
+  // pages are expanded in-place in that same order before moving to the next
+  // file, so a chosen [PDF, photo] selection becomes [pdf p1, pdf p2, ..., photo].
+  (async ()=>{
+    for(const file of files){
+      const room = MAX_PAGES - uploadState.images.length;
+      if(room <= 0){
+        toast(`You can add up to ${MAX_PAGES} pages per sheet`, true);
+        break;
+      }
+
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+      const isImage = file.type.startsWith('image/');
+
+      if(!isPdf && !isImage){
+        toast("Please choose an image or PDF file", true);
+        continue;
+      }
+      if(file.size > 20*1024*1024){
+        toast(`Please choose a ${isPdf ? 'PDF' : 'image'} under 20MB`, true);
+        continue;
+      }
+
+      if(isPdf){
+        if(!window['pdfjsLib']){
+          toast("Couldn't load the PDF reader — please try again", true);
+          continue;
+        }
+        const placeholder = document.createElement('div');
+        placeholder.className = 'page-thumb loading';
+        pageStrip.appendChild(placeholder);
+        try{
+          const pageImages = await renderPdfPagesToImages(file, perPageBudget);
+          placeholder.remove();
+          const roomNow = MAX_PAGES - uploadState.images.length;
+          const toAdd = pageImages.slice(0, roomNow);
+          if(pageImages.length > roomNow){
+            toast(`Only added ${roomNow} more page(s) from that PDF — ${MAX_PAGES} pages max per sheet`, true);
+          }
+          toAdd.forEach(dataUrl=> uploadState.images.push(dataUrl));
+          renderPageStrip();
+          checkPhotoStepReady();
+        }catch(err){
+          console.error(err);
+          placeholder.remove();
+          toast("Couldn't process that PDF — please try another file", true);
+        }
+      } else {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'page-thumb loading';
+        pageStrip.appendChild(placeholder);
+        try{
+          const dataUrl = await fitImageToBudget(file, perPageBudget);
+          uploadState.images.push(dataUrl);
+          renderPageStrip();
+          checkPhotoStepReady();
+        }catch(err){
+          console.error(err);
+          toast("Couldn't process that image — please try another file", true);
+          placeholder.remove();
+        }
+      }
     }
-    if(file.size > 20*1024*1024){
-      toast("Please choose an image under 20MB", true);
-      return;
-    }
-    const placeholder = document.createElement('div');
-    placeholder.className = 'page-thumb loading';
-    pageStrip.appendChild(placeholder);
-
-    // Share the document's total byte budget evenly across the max page count,
-    // leaving room for the other fields (title, exam, subject, etc).
-    const perPageBudget = Math.floor((FIRESTORE_DOC_LIMIT * 0.9) / MAX_PAGES);
-
-    fitImageToBudget(file, perPageBudget).then((dataUrl)=>{
-      uploadState.images.push(dataUrl);
-      renderPageStrip();
-      checkPhotoStepReady();
-    }).catch((err)=>{
-      console.error(err);
-      toast("Couldn't process that image — please try another file", true);
-      placeholder.remove();
-    });
-  });
+  })();
 
   fileInput.value = '';
 });
