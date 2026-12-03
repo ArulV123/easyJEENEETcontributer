@@ -473,6 +473,205 @@
   .upload-progress .loader-bar{width:80px;}
 
   @media (max-width:560px){ .choice-grid{grid-template-columns:1fr;} .choice-grid.subjects .choice-card{flex:1 1 100%; max-width:100%;} .stat-row{grid-template-columns:1fr;} }
+
+  /* =====================================================================
+     V2 UI LAYER — landing, chapter suggestions, drag-to-reorder, motion.
+  ===================================================================== */
+  :root{ --ease-out:cubic-bezier(.16,1,.3,1); --ease-spring:cubic-bezier(.34,1.56,.64,1); }
+
+  /* ---------- Landing ---------- */
+  #screen-signin{max-width:1080px; text-align:left; padding:9vh 24px 70px;}
+  .land{display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center;}
+  .land-copy .hero-title{font-size:clamp(32px, 5.2vw, 52px); line-height:1.06; letter-spacing:-0.02em; margin-bottom:18px;}
+  .land-copy .hl{position:relative; white-space:nowrap; color:var(--ink);}
+  .land-copy .hl::after{content:''; position:absolute; left:-2px; right:-2px; bottom:.08em; height:.32em; background:var(--amber); opacity:.55; z-index:-1; transform-origin:left; transform:scaleX(0); animation:hlSweep .9s .75s var(--ease-out) forwards;}
+  @keyframes hlSweep{to{transform:scaleX(1);}}
+  .land-copy .hero-sub{max-width:470px; margin-bottom:30px;}
+  .land-copy .google-btn{max-width:360px; position:relative; overflow:hidden; border-radius:4px;}
+  .land-copy .google-btn::after{content:''; position:absolute; top:0; bottom:0; width:40%; left:-60%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); transform:skewX(-20deg); animation:btnShine 3.6s 1.6s ease-in-out infinite;}
+  @keyframes btnShine{0%{left:-60%;} 35%,100%{left:130%;}}
+  .land-copy .google-btn svg{background:#fff; border-radius:50%; padding:2px; width:22px; height:22px;}
+  .land-copy .signin-note{max-width:400px;}
+  .land-steps{display:flex; gap:10px; margin-top:34px; flex-wrap:wrap;}
+  .land-step{display:flex; align-items:center; gap:10px; padding:10px 14px 10px 10px; background:#fff; border:1.5px solid var(--rule-soft); border-radius:40px; font-family:var(--font-mono); font-size:11.5px; color:var(--ink-soft); transition:transform .25s var(--ease-out), border-color .2s;}
+  .land-step:hover{transform:translateY(-2px); border-color:var(--ink);}
+  .land-step b{width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--paper); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:12px;}
+  .land-step:nth-child(2) b{background:var(--amber-deep);} .land-step:nth-child(3) b{background:var(--green);}
+
+  .reveal{opacity:0; transform:translateY(16px); animation:revealUp .7s var(--ease-out) forwards; animation-delay:calc(var(--d, 0) * 90ms + 80ms);}
+  @keyframes revealUp{to{opacity:1; transform:none;}}
+
+  /* Floating paper stack art */
+  .land-art{position:relative; height:470px; perspective:1200px; --px:0; --py:0;}
+  .land-stack{position:absolute; inset:0; transform:rotateY(calc(var(--px) * 6deg)) rotateX(calc(var(--py) * -6deg)); transition:transform .5s var(--ease-out); transform-style:preserve-3d;}
+  .paper{position:absolute; width:250px; aspect-ratio:1/1.41421; background:var(--a4); border:1.5px solid var(--ink); box-shadow:0 26px 50px -24px rgba(15,23,32,.45); padding:22px 20px; overflow:hidden;
+    background-image:repeating-linear-gradient(transparent 0 25px, rgba(51,64,76,.09) 25px 26px); background-position:0 52px;}
+  .paper::before{content:''; position:absolute; top:0; left:0; right:0; height:6px; background:var(--pc, var(--amber-deep));}
+  .paper .p-tag{font-family:var(--font-mono); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--pc, var(--amber-deep)); margin-bottom:6px;}
+  .paper .p-title{font-family:var(--font-display); font-weight:700; font-size:19px; line-height:1.15; margin-bottom:14px; color:var(--ink);}
+  .paper .p-line{font-family:var(--font-serif); font-style:italic; font-size:14.5px; line-height:26px; color:var(--ink-soft); white-space:nowrap;}
+  .paper .p-line i{color:var(--pc, var(--amber-deep)); font-style:normal;}
+  .paper.p1{left:4%; top:70px; --pc:var(--green); transform:rotate(-9deg) translateZ(-40px); animation:floatA 7s ease-in-out infinite;}
+  .paper.p2{left:30%; top:20px; --pc:#3D6FA8; transform:rotate(5deg) translateZ(0); animation:floatB 8s ease-in-out infinite;}
+  .paper.p3{left:16%; top:150px; --pc:var(--amber-deep); transform:rotate(-2deg) translateZ(40px); animation:floatC 6.5s ease-in-out infinite;}
+  @keyframes floatA{0%,100%{transform:rotate(-9deg) translateY(0);} 50%{transform:rotate(-7deg) translateY(-12px);}}
+  @keyframes floatB{0%,100%{transform:rotate(5deg) translateY(0);} 50%{transform:rotate(7deg) translateY(-16px);}}
+  @keyframes floatC{0%,100%{transform:rotate(-2deg) translateY(0);} 50%{transform:rotate(-3.5deg) translateY(-9px);}}
+  .land-chip{position:absolute; font-family:var(--font-serif); font-style:italic; font-size:14px; padding:7px 12px; background:#fff; border:1.5px solid var(--ink); border-radius:30px; box-shadow:4px 4px 0 rgba(15,23,32,.12); white-space:nowrap; animation:chipDrift 9s ease-in-out infinite;}
+  .land-chip.c1{right:2%; top:40px; animation-delay:-1s;}
+  .land-chip.c2{right:-2%; top:250px; animation-delay:-4s; background:var(--amber); border-color:var(--amber-deep);}
+  .land-chip.c3{left:0; bottom:24px; animation-delay:-2s;}
+  .land-chip.c4{right:12%; bottom:0; animation-delay:-6s; background:var(--ink); color:var(--paper);}
+  @keyframes chipDrift{0%,100%{transform:translate(0,0) rotate(-2deg);} 33%{transform:translate(6px,-10px) rotate(2deg);} 66%{transform:translate(-5px,6px) rotate(-1deg);}}
+  .land-badge{position:absolute; right:6%; top:130px; width:84px; height:84px; border-radius:50%; background:var(--green); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; font-size:20px; line-height:1; border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink); animation:badgeSpin 14s linear infinite;}
+  .land-badge small{font-family:var(--font-mono); font-size:8.5px; font-weight:500; letter-spacing:.1em; margin-top:4px;}
+  @keyframes badgeSpin{0%{transform:rotate(-8deg) scale(1);} 50%{transform:rotate(8deg) scale(1.04);} 100%{transform:rotate(-8deg) scale(1);}}
+
+  @media (max-width:860px){
+    #screen-signin{padding-top:5vh; text-align:center;}
+    .land{grid-template-columns:1fr; gap:10px;}
+    .land-art{order:-1; height:330px; max-width:380px; width:100%; margin:0 auto 8px;}
+    .paper{width:160px; padding:14px;}
+    .paper.p1{left:2%; top:46px;} .paper.p2{left:38%; top:4px;} .paper.p3{left:20%; top:78px;}
+    .land-chip.c1{right:0; top:2px;} .land-chip.c2{right:0; top:200px;} .land-chip.c3{left:0; bottom:0;} .land-chip.c4{right:8%; bottom:6px;}
+    .paper .p-title{font-size:14px; margin-bottom:8px;}
+    .paper .p-line{font-size:11.5px; line-height:20px;}
+    .land-badge{width:60px; height:60px; font-size:14px; top:96px; right:2%;}
+    .land-chip{font-size:12px; padding:5px 10px;}
+    .land-copy .hero-sub, .land-copy .google-btn, .land-copy .signin-note{margin-left:auto; margin-right:auto;}
+    .land-steps{justify-content:center;}
+  }
+
+  /* ---------- Name setup polish ---------- */
+  #screen-namesetup .name-input{border-radius:4px; transition:border-color .2s, box-shadow .2s;}
+  #screen-namesetup .name-input:focus{box-shadow:0 0 0 4px rgba(201,121,31,.15);}
+
+  /* ---------- Wizard motion ---------- */
+  .modal{border-radius:6px; box-shadow:0 40px 80px -30px rgba(0,0,0,.55);}
+  .modal-backdrop.active .modal{animation:modalIn .45s var(--ease-out);}
+  @keyframes modalIn{from{opacity:0; transform:translateY(22px) scale(.98);} to{opacity:1; transform:none;}}
+  .modal-step.dir-back{animation:stepInBack .38s var(--ease-out);}
+  @keyframes stepInBack{from{opacity:0; transform:translateX(-14px);} to{opacity:1; transform:none;}}
+  .wizard-progress .dot{border-radius:2px; position:relative; overflow:hidden;}
+  .wizard-progress .dot.current::after{content:''; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation:dotShine 1.8s ease-in-out infinite;}
+  @keyframes dotShine{from{transform:translateX(-100%);} to{transform:translateX(100%);}}
+  .choice-card{border-radius:6px;}
+  .choice-card:hover{transform:translateY(-3px); box-shadow:0 12px 22px -14px rgba(15,23,32,.35);}
+  .choice-card:active{transform:scale(.97);}
+  .choice-card.picked{border-color:var(--amber-deep); background:#FBF3E3; animation:pickPop .35s var(--ease-spring);}
+  @keyframes pickPop{50%{transform:scale(1.04);}}
+  .choice-grid .choice-card{opacity:0; animation:revealUp .45s var(--ease-out) forwards; animation-delay:calc(var(--i, 0) * 45ms);}
+  .dropzone{border-radius:6px; transition:border-color .2s, background .2s, transform .2s var(--ease-out);}
+  .dropzone:hover{border-color:var(--amber-deep); background:#FFFCF5;}
+  .dropzone.drag-over{border-color:var(--amber-deep); background:#FBF3E3; transform:scale(1.015);}
+  .dropzone .dz-icon{width:34px; height:34px; margin:0 auto 10px; color:var(--amber-deep); display:block; transition:transform .3s var(--ease-spring);}
+  .dropzone:hover .dz-icon, .dropzone.drag-over .dz-icon{transform:translateY(-4px);}
+  .dropzone .dz-main{font-family:var(--font-display); font-weight:600; font-size:15px; color:var(--ink); margin-bottom:4px;}
+  .text-input{border-radius:4px; transition:border-color .2s, box-shadow .2s;}
+  .text-input:focus{box-shadow:0 0 0 4px rgba(201,121,31,.13);}
+  .btn-primary{border-radius:4px;}
+  .btn-primary:not(:disabled):hover{transform:translateY(-1px);}
+  .btn-primary:not(:disabled):active{transform:scale(.97);}
+
+  /* ---------- Sortable page strip ---------- */
+  .page-strip{position:relative;}
+  .page-thumb{border-radius:4px;}
+  .sortable-item{touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; transition:box-shadow .2s, border-color .2s;}
+  .sortable-item img{pointer-events:none; -webkit-user-drag:none;}
+  .sortable-item:hover{border-color:var(--ink);}
+  .sortable-item.dragging{cursor:grabbing; z-index:20; transition:none; border-color:var(--amber-deep); box-shadow:0 18px 30px -12px rgba(15,23,32,.45);}
+  .sortable-item.settling{transition:transform .26s var(--ease-out), box-shadow .26s;}
+  .page-strip.is-sorting .sortable-item:not(.dragging){opacity:.85;}
+  .page-thumb.is-new{animation:thumbIn .45s var(--ease-spring);}
+  @keyframes thumbIn{from{opacity:0; transform:scale(.6) translateY(8px);} to{opacity:1; transform:none;}}
+  .page-thumb.removing{animation:thumbOut .22s ease forwards;}
+  @keyframes thumbOut{to{opacity:0; transform:scale(.5);}}
+  .page-thumb .page-num{transition:background .2s;}
+  .sortable-item.dragging .page-num{background:var(--amber-deep);}
+  .sort-hint{display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted); margin:-4px 0 12px; animation:revealUp .4s var(--ease-out) both;}
+  .sort-hint svg{width:13px; height:13px;}
+
+  /* ---------- Chapter name suggestions ---------- */
+  .title-suggest-wrap{position:relative;}
+  .title-suggest-wrap .text-input{padding-right:40px;}
+  .title-clear{position:absolute; right:8px; top:50%; transform:translateY(-50%) scale(.6); opacity:0; width:24px; height:24px; border:none; border-radius:50%; background:var(--paper-dim); color:var(--ink-soft); cursor:pointer; font-size:12px; transition:all .2s var(--ease-out); pointer-events:none;}
+  .title-suggest-wrap.has-value .title-clear{opacity:1; transform:translateY(-50%) scale(1); pointer-events:auto;}
+  .title-flash{animation:titleFlash .7s ease;}
+  @keyframes titleFlash{0%{background:#FBF3E3; border-color:var(--amber-deep);} 100%{background:#fff;}}
+  .suggest-list{position:absolute; left:0; right:0; top:calc(100% + 6px); background:#fff; border:1.5px solid var(--ink); border-radius:6px; box-shadow:0 22px 40px -18px rgba(15,23,32,.45); z-index:30; overflow:hidden; display:none; transform-origin:top center;}
+  .suggest-list.open{display:block; animation:dropIn .22s var(--ease-out);}
+  @keyframes dropIn{from{opacity:0; transform:translateY(-6px) scale(.98);} to{opacity:1; transform:none;}}
+  .suggest-item{display:flex; align-items:center; gap:12px; padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--rule-soft); opacity:0; animation:revealUp .3s var(--ease-out) forwards; animation-delay:calc(var(--i,0) * 28ms);}
+  .suggest-item:last-child{border-bottom:none;}
+  .suggest-item.active, .suggest-item:hover{background:#FBF3E3;}
+  .suggest-item .s-ico{width:28px; height:28px; border-radius:6px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; font-size:12px; color:#fff;}
+  .suggest-item .s-main{flex:1; min-width:0;}
+  .suggest-item .s-name{font-family:var(--font-serif); font-size:14px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .suggest-item .s-name mark{background:none; color:var(--amber-deep); font-weight:600;}
+  .suggest-item .s-meta{font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:2px;}
+  .suggest-item .s-meta .via{color:var(--green);}
+  .suggest-item .s-enter{font-family:var(--font-mono); font-size:9.5px; color:var(--text-muted); border:1px solid var(--rule-soft); border-radius:3px; padding:2px 5px; opacity:0; transition:opacity .15s;}
+  .suggest-item.active .s-enter{opacity:1;}
+  .suggest-empty{padding:12px 14px; font-family:var(--font-mono); font-size:11px; color:var(--text-muted);}
+  .s-old{display:inline-block; font-size:8.5px; letter-spacing:.06em; text-transform:uppercase; padding:1px 5px; border:1px solid var(--rule-soft); border-radius:3px; margin-left:6px; color:var(--text-muted);}
+
+  .chapter-picker{margin-top:12px; border:1px solid var(--rule-soft); border-radius:6px; background:#fff; padding:12px 12px 10px;}
+  .chapter-picker-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted); margin-bottom:10px;}
+  .chapter-picker-head b{color:var(--ink-soft); font-weight:600;}
+  .chapter-chips{display:flex; flex-wrap:wrap; gap:7px; max-height:176px; overflow-y:auto; padding:2px;}
+  .chapter-chip{font-family:var(--font-serif); font-size:12.5px; padding:6px 11px; border:1.5px solid var(--rule-soft); background:var(--paper); color:var(--ink-soft); border-radius:20px; cursor:pointer; opacity:0; animation:revealUp .35s var(--ease-out) forwards; animation-delay:calc(var(--i,0) * 22ms); transition:border-color .15s, background .15s, color .15s, transform .2s var(--ease-out);}
+  .chapter-chip:hover{border-color:var(--ink); color:var(--ink); transform:translateY(-1px);}
+  .chapter-chip.selected{background:var(--ink); border-color:var(--ink); color:var(--paper);}
+  .chapter-chip .k{font-family:var(--font-mono); font-size:9px; opacity:.6; margin-left:4px;}
+  .chapter-note{font-family:var(--font-mono); font-size:10.5px; color:var(--amber-deep); margin-bottom:8px;}
+  .title-style-row{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px;}
+  .title-style-row span.lbl{font-family:var(--font-mono); font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted); margin-right:2px;}
+  .style-chip{font-family:var(--font-mono); font-size:10.5px; padding:5px 10px; border:1.5px dashed var(--rule-soft); background:none; color:var(--ink-soft); border-radius:4px; cursor:pointer; transition:all .15s;}
+  .style-chip:hover{border-color:var(--ink); color:var(--ink);}
+  .style-chip.selected{border-style:solid; border-color:var(--amber-deep); background:#FBF3E3; color:var(--amber-deep);}
+  .alias-added{font-family:var(--font-mono); font-size:10.5px; color:var(--green); margin-top:6px; min-height:14px;}
+  .alias-added.show{animation:revealUp .35s var(--ease-out);}
+
+  /* ---------- Topic-aware tag panel ---------- */
+  .tag-panel{display:none; margin-top:12px; border:1.5px solid var(--ink); border-radius:8px; background:#fff; overflow:hidden;}
+  .tag-panel.open{display:block; animation:revealUp .4s var(--ease-out);}
+  .tag-panel-head{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 14px; background:linear-gradient(90deg, #FBF3E3, #fff); border-bottom:1px solid var(--rule-soft); flex-wrap:wrap;}
+  .tp-title{font-family:var(--font-display); font-size:14px; color:var(--ink-soft);}
+  .tp-title b{color:var(--ink);}
+  .tp-sub{font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted); margin-top:3px;}
+  .tp-count{color:var(--green); font-weight:600;}
+  .tp-actions{display:flex; gap:8px;}
+  .tp-btn{font-family:var(--font-display); font-weight:600; font-size:12.5px; padding:8px 14px; border-radius:20px; border:1.5px solid var(--ink); background:var(--ink); color:var(--paper); cursor:pointer; transition:transform .2s var(--ease-spring), background .2s;}
+  .tp-btn:hover:not(:disabled){background:var(--amber-deep); border-color:var(--amber-deep); transform:translateY(-1px);}
+  .tp-btn:active:not(:disabled){transform:scale(.95);}
+  .tp-btn:disabled{background:var(--green); border-color:var(--green); cursor:default;}
+  .tp-btn.ghost{background:none; color:var(--ink-soft); border-color:var(--rule-soft);}
+  .tp-btn.ghost:hover{background:var(--paper-dim); color:var(--ink); border-color:var(--ink);}
+  .tag-chips{display:flex; flex-wrap:wrap; gap:6px; padding:12px 14px 14px; max-height:190px; overflow-y:auto;}
+  .tag-chip{display:inline-flex; align-items:center; gap:5px; font-family:var(--font-serif); font-size:12.5px; padding:5px 11px 5px 8px; border-radius:20px; border:1.5px solid var(--rule-soft); background:var(--paper); color:var(--ink-soft); cursor:pointer; opacity:0; animation:revealUp .3s var(--ease-out) forwards; animation-delay:calc(var(--i,0) * 18ms); transition:background .18s, border-color .18s, color .18s, transform .2s var(--ease-spring);}
+  .tag-chip:hover{border-color:var(--ink); color:var(--ink); transform:translateY(-1px);}
+  .tag-chip:active{transform:scale(.94);}
+  .tag-chip .tc-mark{font-family:var(--font-mono); font-size:11px; width:14px; text-align:center; color:var(--amber-deep); transition:transform .25s var(--ease-spring);}
+  .tag-chip.on{background:var(--green); border-color:var(--green); color:#fff;}
+  .tag-chip.on .tc-mark{color:#fff; transform:rotate(360deg);}
+  .tag-chip.key{border-color:var(--amber-deep);}
+  .tag-chip.key:not(.on){background:#FBF3E3;}
+  .tag-chip.pulse{animation:chipPulse .45s var(--ease-spring) both; animation-delay:calc(var(--i,0) * 14ms); opacity:1;}
+  @keyframes chipPulse{0%{transform:scale(1);} 45%{transform:scale(1.12);} 100%{transform:scale(1);}}
+
+  /* ---------- Reorder existing sheet ---------- */
+  .reorder-panel{display:none; border:1.5px solid var(--ink); background:#fff; border-radius:6px; padding:16px; margin-top:16px;}
+  .reorder-panel.active{display:block; animation:revealUp .35s var(--ease-out);}
+  .reorder-panel .page-thumb{width:84px; height:118px;}
+  .reorder-panel .row{display:flex; gap:10px; margin-top:6px;}
+  .btn-outline{flex:1; background:none; border:1.5px solid var(--ink); color:var(--ink); font-family:var(--font-display); font-weight:600; font-size:13px; padding:12px 18px; cursor:pointer; transition:all .18s var(--ease-out); border-radius:3px;}
+  .btn-outline:hover{background:var(--ink); color:var(--paper);}
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+    .land-stack{transform:none !important;}
+  }
+
 </style>
 </head>
 <body>
@@ -509,14 +708,35 @@
 
 <!-- ============ LANDING / SIGN IN ============ -->
 <div class="screen active" id="screen-signin">
-  <div class="eyebrow">// Formula Sheet Contributors</div>
-  <h1 class="hero-title">Share your notes. Help a future doctor or engineer.</h1>
-  <p class="hero-sub">Sign in to upload formula sheets for JEE and NEET aspirants. Every sheet you post is reviewed and made free for students everywhere.</p>
-  <button class="google-btn" id="googleSignInBtn">
-    <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.9 32.9 29.4 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.1-2 13.7-5.4l-6.3-5.3C29.4 35 26.8 36 24 36c-5.4 0-9.9-3.1-11.3-7.5l-6.6 5.1C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.9 2.4-2.6 4.4-4.9 5.8l6.3 5.3C39.6 36.8 44 31 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
-    <span id="googleBtnLabel">Sign in with Google</span>
-  </button>
-  <p class="signin-note">First time here? We'll ask for your display name right after you sign in. By continuing you agree to our <a href="#" onclick="openTerms();return false;" style="color:var(--amber-deep);">Terms &amp; Conditions</a>.</p>
+  <div class="land">
+    <div class="land-copy">
+      <div class="eyebrow reveal" style="--d:0">// Formula Sheet Contributors</div>
+      <h1 class="hero-title reveal" style="--d:1">Share your notes.<br><span class="hl">Help a future doctor</span><br>or engineer.</h1>
+      <p class="hero-sub reveal" style="--d:2">Upload the formula sheets you already made for JEE and NEET. Every sheet you post becomes free for students everywhere — no ads, no paywall.</p>
+      <button class="google-btn reveal" style="--d:3" id="googleSignInBtn">
+        <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.9 32.9 29.4 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.1-2 13.7-5.4l-6.3-5.3C29.4 35 26.8 36 24 36c-5.4 0-9.9-3.1-11.3-7.5l-6.6 5.1C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.9 2.4-2.6 4.4-4.9 5.8l6.3 5.3C39.6 36.8 44 31 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+        <span id="googleBtnLabel">Sign in with Google</span>
+      </button>
+      <p class="signin-note reveal" style="--d:4">First time here? We'll ask for your display name right after you sign in. By continuing you agree to our <a href="#" onclick="openTerms();return false;" style="color:var(--amber-deep);">Terms &amp; Conditions</a>.</p>
+      <div class="land-steps reveal" style="--d:5">
+        <div class="land-step"><b>1</b>Sign in with Google</div>
+        <div class="land-step"><b>2</b>Snap or drop your pages</div>
+        <div class="land-step"><b>3</b>Students find it free</div>
+      </div>
+    </div>
+    <div class="land-art reveal" style="--d:2" id="landArt" aria-hidden="true">
+      <div class="land-stack">
+        <div class="paper p1"><div class="p-tag">NEET · Zoology</div><div class="p-title">Body Fluids &amp; Circulation</div><div class="p-line">CO = <i>SV</i> × HR</div><div class="p-line">SA node → AV node</div><div class="p-line">Systole · Diastole</div></div>
+        <div class="paper p2"><div class="p-tag">JEE · Maths</div><div class="p-title">Integrals</div><div class="p-line">∫ <i>xⁿ</i> dx = xⁿ⁺¹/(n+1)</div><div class="p-line">∫ u v dx = u∫v − ∫(u′∫v)</div><div class="p-line">∫ eˣ dx = eˣ + C</div></div>
+        <div class="paper p3"><div class="p-tag">JEE · Physics</div><div class="p-title">Rotational Motion</div><div class="p-line"><i>τ</i> = r × F</div><div class="p-line">L = <i>I</i>ω</div><div class="p-line">I = Σ mr²</div><div class="p-line">KE = ½ <i>I</i>ω²</div></div>
+        <div class="land-chip c1">PV = nRT</div>
+        <div class="land-chip c2">E = hν</div>
+        <div class="land-chip c3">sin²θ + cos²θ = 1</div>
+        <div class="land-chip c4">F = ma</div>
+        <div class="land-badge">FREE<small>FOREVER</small></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ============ NAME SETUP (first login only) ============ -->
@@ -716,16 +936,40 @@
     <div class="modal-step" id="step-photo" style="display:none;">
       <div class="modal-step-label">Step 4 of 7</div>
       <div class="modal-title">Add photos of your sheet</div>
+      <div class="sort-hint" id="sortHint" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Drag pages to change their order</div>
       <div class="page-strip" id="pageStrip"></div>
       <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
-        Tap to choose photos or a PDF from your device<br><span style="font-size:11px;">JPG, PNG, or PDF · a multi-page PDF will be split into pages automatically, in order</span>
+        <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <div class="dz-main">Tap to choose, or drop files here</div>
+        <span style="font-size:11px;">JPG, PNG or PDF · up to 8 pages · a PDF is split into pages automatically</span>
       </div>
       <input type="file" accept="image/*,application/pdf" class="file-input" id="fileInput" multiple>
       <div class="field-label">Title</div>
-      <input type="text" class="text-input" id="sheetTitle" placeholder="e.g. Rotational Motion — all formulas">
+      <div class="title-suggest-wrap">
+        <input type="text" class="text-input" id="sheetTitle" placeholder="Start typing a chapter — e.g. rotation, mole, integration" autocomplete="off">
+        <button type="button" class="title-clear" id="titleClearBtn" aria-label="Clear title">✕</button>
+        <div class="suggest-list" id="titleSuggestList"></div>
+      </div>
+      <div class="title-style-row" id="titleStyleRow"></div>
+      <div class="chapter-picker">
+        <div class="chapter-picker-head"><span>Or tap a chapter</span><b id="chapterPickerCtx"></b></div>
+        <div class="chapter-note" id="chapterNote" style="display:none;"></div>
+        <div class="chapter-chips" id="chapterChips"></div>
+      </div>
       <div class="field-label">Other names <span style="text-transform:none; letter-spacing:0; color:var(--text-muted); font-weight:400;">(optional)</span></div>
-      <input type="text" class="text-input" id="sheetAliases" placeholder="e.g. rotational dynamics, angular motion, torque sheet">
-      <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted); margin-top:6px; line-height:1.5;">Separate with commas. Add alternate names or terms students might search for — this helps your sheet turn up first in search.</div>
+      <div class="title-suggest-wrap">
+        <input type="text" class="text-input" id="sheetAliases" placeholder="Type a concept — suggestions appear as you type" autocomplete="off">
+        <div class="suggest-list" id="tagSuggestList"></div>
+      </div>
+      <div class="tag-panel" id="tagPanel">
+        <div class="tag-panel-head">
+          <div><div class="tp-title" id="tagPanelTitle"></div><div class="tp-sub" id="tagPanelSub"></div></div>
+          <div class="tp-actions"><button type="button" class="tp-btn ghost" id="tagClear">Clear</button><button type="button" class="tp-btn" id="tagAddAll">+ Add all</button></div>
+        </div>
+        <div class="tag-chips" id="tagChips"></div>
+      </div>
+      <div class="alias-added" id="aliasAddedNote"></div>
+      <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted); margin-top:2px; line-height:1.5;">Separate with commas. Picking a chapter fills these in for you — add anything else students might search for.</div>
       <div class="modal-actions">
         <button class="btn-back" onclick="goToStep('class')">← Back</button>
         <button class="btn-primary" id="toPreviewBtn" disabled onclick="goToStep('thumbnail')">Continue →</button>
@@ -828,7 +1072,7 @@
     <div class="modal-step" id="step-success" style="display:none; text-align:center;">
       <div class="success-check"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline id="checkPath" points="4,13 9,18 20,6" style="stroke-dasharray:32; stroke-dashoffset:32; animation:drawCheck .5s .15s ease forwards;"/></svg></div>
       <div class="modal-title" style="margin-bottom:10px;">Sheet submitted</div>
-      <p style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted); margin-bottom:6px;">It's in review now and will go live once approved.</p>
+      <p style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted); margin-bottom:6px;">It's live now — students can find it right away.</p>
       <p style="font-family:var(--font-serif); font-size:14px; color:var(--ink-soft); line-height:1.6; max-width:400px; margin:14px auto 24px;">Somewhere, a student who's stuck on this exact topic is about to find your notes and get unstuck. That's the whole idea — thank you for putting in the work to make it real.</p>
       <button class="btn-primary" onclick="closeUploadModal()" style="width:100%;">Done</button>
     </div>
@@ -998,6 +1242,21 @@ async function startSignIn(){
   }
 }
 googleBtn.addEventListener('click', startSignIn);
+
+// Gentle 3D tilt of the landing artwork following the mouse (desktop only).
+(function(){
+  const art = document.getElementById('landArt');
+  if(!art || !window.matchMedia('(pointer:fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let raf = 0;
+  window.addEventListener('pointermove', (e)=>{
+    if(!document.getElementById('screen-signin').classList.contains('active')) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(()=>{
+      art.style.setProperty('--px', ((e.clientX / innerWidth) - .5).toFixed(3));
+      art.style.setProperty('--py', ((e.clientY / innerHeight) - .5).toFixed(3));
+    });
+  });
+})();
 
 // Catches the result of a signInWithRedirect() call after the browser
 // navigates back to this page. Safe to call even when no redirect is
@@ -1173,7 +1432,6 @@ function listenToUserData(uid){
     // not this document snapshot, so it's skipped here.
   });
 
-  loadKnownKeywords(uid);
 
   const uploadsRef = collection(db, "users", uid, "uploads");
   const q = query(uploadsRef, orderBy("createdAt", "desc"));
@@ -1183,7 +1441,7 @@ function listenToUserData(uid){
     renderUploads();
     if(document.getElementById('panel-analytics').classList.contains('active')) renderAnalytics();
     backfillMissingTags(uid);
-    learnKeywordsFromUploads(uid);
+    rebuildKnownKeywords();
     syncReportListeners(uid, currentUploads);
   });
 }
@@ -1201,6 +1459,10 @@ let reportListeners = new Map();   // uploadId -> unsubscribe function
 let reportsByUpload = new Map();   // uploadId -> { sheetTitle, reports: [...] }
 
 function syncReportListeners(uid, uploads){
+  // Only sheets whose public report counter is above 0 can have reports, so
+  // only those get a listener. Before, every upload got one — N extra reads
+  // each time the portal opened, even when nobody had reported anything.
+  uploads = uploads.filter(u=> (u.reports||0) > 0);
   const liveIds = new Set(uploads.map(u=> u.id));
 
   // Stop listening to uploads that no longer exist (deleted sheets).
@@ -1512,65 +1774,19 @@ function backfillMissingTags(uid){
 // the correctly-spelled keyword ("rotational") that's actually stored on the
 // sheets — not just words that happen to share a subsequence.
 let knownKeywords = new Set();
-let knownKeywordsLoaded = false;
-
-function keywordDocRef(uid){
-  return doc(db, "users", uid, "meta", "searchKeywords");
-}
-
-async function loadKnownKeywords(uid){
-  try{
-    const snap = await getDoc(keywordDocRef(uid));
-    if(snap.exists() && Array.isArray(snap.data().words)){
-      knownKeywords = new Set(snap.data().words);
-    }
-  }catch(err){
-    console.error("Loading known keywords failed (non-fatal):", err);
-  }finally{
-    knownKeywordsLoaded = true;
-  }
-}
-
+// Built locally from the chapter list + your own uploads — no Firestore
+// document to read or write (the old version saved this dictionary to
+// Firebase on every search, which cost writes for nothing).
 function extractWords(text){
   return (text||'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length > 2);
 }
-
-// Adds any new words found across this user's uploads to the known-keyword
-// set and saves them, so future searches (including ones with typos) have
-// a growing, accurate dictionary of real terms to snap against. Runs
-// quietly in the background — never blocks search or rendering.
-let keywordSaveQueued = false;
-function learnKeywordsFromUploads(uid){
-  if(!currentUser) return;
-  const before = knownKeywords.size;
+function rebuildKnownKeywords(){
+  const set = new Set();
+  CHAPTERS.forEach(c=> [c.name, ...c.aliases].forEach(f=> extractWords(f).forEach(w=> set.add(w))));
   currentUploads.forEach(u=>{
-    [u.title, ...(u.aliases||[]), u.subject, u.exam, u.klass ? `Class ${u.klass}` : ''].forEach(f=>{
-      extractWords(f).forEach(w=> knownKeywords.add(w));
-    });
+    [u.title, ...(u.aliases||[]), u.subject, u.exam, u.klass ? `Class ${u.klass}` : ''].forEach(f=> extractWords(f).forEach(w=> set.add(w)));
   });
-  if(knownKeywords.size === before || keywordSaveQueued) return;
-  keywordSaveQueued = true;
-  setDoc(keywordDocRef(uid), { words: Array.from(knownKeywords) })
-    .catch(err=> console.error("Saving known keywords failed (non-fatal):", err))
-    .finally(()=> keywordSaveQueued = false);
-}
-
-// Also learns from whatever the person actually types into search — even if
-// it never becomes an upload tag, it's still a real term students search
-// for, so it's worth remembering to correct future typos against.
-let searchLearnDebounce = null;
-function learnKeywordsFromSearch(rawQuery, uid){
-  if(!uid) return;
-  clearTimeout(searchLearnDebounce);
-  searchLearnDebounce = setTimeout(()=>{
-    const words = extractWords(rawQuery);
-    if(!words.length) return;
-    const before = knownKeywords.size;
-    words.forEach(w=> knownKeywords.add(w));
-    if(knownKeywords.size === before) return;
-    setDoc(keywordDocRef(uid), { words: Array.from(knownKeywords) })
-      .catch(err=> console.error("Saving searched keyword failed (non-fatal):", err));
-  }, 800);
+  knownKeywords = set;
 }
 
 // Classic edit distance — counts insertions/deletions/substitutions needed
@@ -1659,7 +1875,6 @@ function bestUploadScore(query, u){
 
 document.getElementById('uploadsSearchInput').addEventListener('input', ()=>{
   renderUploads();
-  if(currentUser) learnKeywordsFromSearch(document.getElementById('uploadsSearchInput').value, currentUser.uid);
 });
 document.getElementById('uploadsClassFilter').addEventListener('change', renderUploads);
 
@@ -2103,7 +2318,16 @@ function renderSheetDetail(){
     </div>
 
     <div class="detail-actions">
+      ${(sheet.images && sheet.images.length > 1) ? '<button class="btn-outline" onclick="openReorder()">Reorder pages</button>' : ''}
       <button class="btn-danger-outline" onclick="showDeleteConfirm()">Delete this sheet</button>
+    </div>
+    <div class="reorder-panel" id="reorderPanel">
+      <div class="sort-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M19 9l3 3-3 3M2 12h20"/></svg>Drag pages into the order you want, then save.</div>
+      <div class="page-strip" id="reorderStrip"></div>
+      <div class="row">
+        <button class="btn-ghost" onclick="closeReorder()">Cancel</button>
+        <button class="btn-primary" id="saveOrderBtn" style="flex:1;" disabled onclick="saveReorder()">Save new order</button>
+      </div>
     </div>
     <div class="delete-confirm" id="deleteConfirmBox">
       <p>This removes the sheet permanently for everyone who could see it. This can't be undone.</p>
@@ -2241,6 +2465,51 @@ document.addEventListener('keydown', (e)=>{
   if(e.key === 'ArrowRight') viewerGo(1);
 });
 
+// ---------- Reorder pages of an already-uploaded sheet ----------
+// Costs exactly one write when saved, nothing while dragging.
+let reorderDraft = null;
+function renderReorderStrip(){
+  const strip = document.getElementById('reorderStrip');
+  strip.innerHTML = reorderDraft.map((src,i)=>
+    `<div class="page-thumb sortable-item" data-index="${i}"><img src="${src}" draggable="false" alt=""><span class="page-num">${i+1}</span></div>`).join('');
+}
+window.openReorder = function(){
+  reorderDraft = detailState.sheet.images.slice();
+  document.getElementById('deleteConfirmBox').classList.remove('active');
+  document.getElementById('reorderPanel').classList.add('active');
+  renderReorderStrip();
+  const strip = document.getElementById('reorderStrip');
+  makeSortable(strip, (order)=>{
+    reorderDraft = reorderByIndexes(reorderDraft, order);
+    setTimeout(renderReorderStrip, 290);
+    const same = reorderDraft.every((src,i)=> src === detailState.sheet.images[i]);
+    document.getElementById('saveOrderBtn').disabled = same;
+  });
+};
+window.closeReorder = function(){
+  document.getElementById('reorderPanel').classList.remove('active');
+  reorderDraft = null;
+};
+window.saveReorder = async function(){
+  if(!currentUser || !reorderDraft) return;
+  const btn = document.getElementById('saveOrderBtn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    await updateDoc(doc(db, "users", currentUser.uid, "uploads", detailState.sheet.id), { images: reorderDraft });
+    detailState.sheet.images = reorderDraft.slice();
+    closeReorder();
+    detailState.pages = getSheetPages(detailState.sheet);
+    detailState.index = Math.min(detailState.index, detailState.pages.length - 1);
+    renderViewerPage();
+    toast("Page order saved", false, "Students will see the new order right away.");
+  }catch(err){
+    console.error(err);
+    toast("Couldn't save the new order: " + err.message, true);
+    btn.disabled = false;
+  }
+  btn.textContent = 'Save new order';
+};
+
 window.showDeleteConfirm = function(){
   document.getElementById('deleteConfirmBox').classList.add('active');
 };
@@ -2257,16 +2526,14 @@ window.confirmDeleteSheet = async function(){
     const sheet = detailState.sheet;
     await deleteDoc(doc(db, "users", currentUser.uid, "uploads", sheet.id));
 
-    const userRef = doc(db, "users", currentUser.uid);
-    const snap = await getDoc(userRef);
-    const data = snap.data() || {};
-    // Note: totalReports is intentionally left untouched here. Reports raised
-    // against a sheet are a moderation record and must persist even after the
-    // sheet (and its images) are deleted — only uploads/likes counters roll back.
-    await updateDoc(userRef, {
-      totalUploads: Math.max(0, (data.totalUploads||0) - 1),
-      totalLikes: Math.max(0, (data.totalLikes||0) - (sheet.likes||0))
-    });
+    // Counters roll back with increment() — no extra read of the user doc.
+    // totalReports is intentionally left untouched (moderation record).
+    try{
+      await updateDoc(doc(db, "users", currentUser.uid), {
+        totalUploads: increment(-1),
+        totalLikes: increment(-(sheet.likes||0))
+      });
+    }catch(err){ console.error("Counter rollback failed (non-fatal):", err); }
 
     document.getElementById('sheetModal').classList.remove('active');
     toast("Sheet deleted");
@@ -2377,6 +2644,861 @@ async function markAllNotificationsRead(uid){
   renderNotifications(localNotifications);
 }
 
+
+// =====================================================================
+// CHAPTER NAME SUGGESTIONS — fully offline, instant, free forever.
+// A built-in list of official NCERT chapter names (Classes 9–12, current
+// rationalised syllabus + older chapters marked "older NCERT"), each with
+// the other names students actually search for. No AI, no network, no
+// Firestore reads: matching runs locally in well under a millisecond.
+// =====================================================================
+const CHAPTER_DATA = `P11|Units and Measurements|units;dimensions;dimensional analysis;significant figures;errors in measurement
+P11|Motion in a Straight Line|kinematics;1D motion;rectilinear motion;velocity;acceleration;equations of motion
+P11|Motion in a Plane|2D motion;projectile motion;vectors;relative velocity;uniform circular motion
+P11|Laws of Motion|newton's laws;NLM;friction;free body diagram;momentum;circular motion dynamics
+P11|Work, Energy and Power|work energy theorem;kinetic energy;potential energy;conservation of energy;collisions;power
+P11|System of Particles and Rotational Motion|rotational motion;rotational dynamics;rigid body;centre of mass;torque;moment of inertia;angular momentum
+P11|Gravitation|kepler's laws;universal law of gravitation;gravitational potential;escape velocity;satellites;acceleration due to gravity
+P11|Mechanical Properties of Solids|elasticity;stress and strain;young's modulus;bulk modulus;hooke's law
+P11|Mechanical Properties of Fluids|fluids;fluid mechanics;pressure;pascal's law;bernoulli's theorem;viscosity;surface tension
+P11|Thermal Properties of Matter|heat;calorimetry;thermal expansion;specific heat;latent heat;conduction convection radiation
+P11|Thermodynamics|laws of thermodynamics;heat engine;carnot engine;refrigerator;isothermal process;adiabatic process
+P11|Kinetic Theory|kinetic theory of gases;KTG;ideal gas;rms speed;degrees of freedom;mean free path
+P11|Oscillations|SHM;simple harmonic motion;simple pendulum;spring mass system;damped oscillations
+P11|Waves|wave motion;sound waves;standing waves;beats;doppler effect;organ pipes
+P11|*Physical World|nature of physics;fundamental forces in nature
+P12|Electric Charges and Fields|electrostatics;coulomb's law;electric field;electric field lines;gauss's law;electric dipole
+P12|Electrostatic Potential and Capacitance|electric potential;potential energy;capacitors;capacitance;dielectrics;equipotential surfaces
+P12|Current Electricity|ohm's law;kirchhoff's laws;resistance;resistivity;wheatstone bridge;meter bridge;potentiometer;cells and emf
+P12|Moving Charges and Magnetism|magnetic field;biot savart law;ampere's circuital law;lorentz force;cyclotron;moving coil galvanometer
+P12|Magnetism and Matter|bar magnet;earth's magnetism;magnetic materials;diamagnetism;paramagnetism;ferromagnetism
+P12|Electromagnetic Induction|EMI;faraday's law;lenz's law;self inductance;mutual inductance;eddy currents
+P12|Alternating Current|AC;AC circuits;LCR circuit;resonance;transformer;power factor
+P12|Electromagnetic Waves|EM waves;electromagnetic spectrum;displacement current
+P12|Ray Optics and Optical Instruments|ray optics;geometrical optics;reflection;refraction;total internal reflection;lenses;prism;microscope;telescope
+P12|Wave Optics|interference;diffraction;young's double slit experiment;YDSE;polarisation;huygens principle
+P12|Dual Nature of Radiation and Matter|photoelectric effect;de broglie wavelength;photons;matter waves;modern physics
+P12|Atoms|bohr model;hydrogen spectrum;rutherford model;atomic spectra;modern physics
+P12|Nuclei|nuclear physics;radioactivity;mass defect;binding energy;nuclear fission;nuclear fusion
+P12|Semiconductor Electronics: Materials, Devices and Simple Circuits|semiconductors;p-n junction;diode;rectifier;zener diode;transistor;logic gates
+P12|*Communication Systems|modulation;antenna;propagation of waves
+C11|Some Basic Concepts of Chemistry|mole concept;stoichiometry;molarity;empirical formula;limiting reagent;atomic mass
+C11|Structure of Atom|atomic structure;quantum numbers;bohr model;orbitals;electronic configuration;aufbau principle
+C11|Classification of Elements and Periodicity in Properties|periodic table;periodic properties;periodicity;ionisation enthalpy;electronegativity;atomic radius
+C11|Chemical Bonding and Molecular Structure|chemical bonding;VSEPR theory;hybridisation;molecular orbital theory;MOT;hydrogen bonding;dipole moment
+C11|Thermodynamics|chemical thermodynamics;thermochemistry;enthalpy;entropy;gibbs energy;hess's law
+C11|Equilibrium|chemical equilibrium;ionic equilibrium;pH;buffer solutions;solubility product;le chatelier's principle
+C11|Redox Reactions|oxidation;reduction;oxidation number;balancing redox reactions
+C11|Organic Chemistry – Some Basic Principles and Techniques|GOC;general organic chemistry;IUPAC nomenclature;isomerism;inductive effect;resonance;purification of organic compounds
+C11|Hydrocarbons|alkanes;alkenes;alkynes;aromatic hydrocarbons;benzene;conformations
+C11|*States of Matter|gaseous state;gas laws;ideal gas equation;real gases
+C11|*Hydrogen|hydrogen peroxide;heavy water;hard water
+C11|*The s-Block Elements|alkali metals;alkaline earth metals;group 1;group 2
+C11|*The p-Block Elements (Group 13 and 14)|boron family;carbon family
+C11|*Environmental Chemistry|pollution;green chemistry
+C12|Solutions|colligative properties;raoult's law;osmotic pressure;molality;van't hoff factor;henry's law
+C12|Electrochemistry|electrochemical cells;galvanic cell;nernst equation;conductance;electrolysis;kohlrausch's law
+C12|Chemical Kinetics|rate of reaction;order of reaction;rate law;integrated rate equation;half life;arrhenius equation
+C12|The d- and f-Block Elements|transition elements;d block;f block;lanthanoids;actinoids;lanthanoid contraction;KMnO4;K2Cr2O7
+C12|Coordination Compounds|coordination chemistry;ligands;werner's theory;IUPAC naming of complexes;crystal field theory;CFT;VBT;isomerism in complexes
+C12|Haloalkanes and Haloarenes|alkyl halides;aryl halides;SN1;SN2;nucleophilic substitution;elimination reactions
+C12|Alcohols, Phenols and Ethers|alcohols;phenols;ethers;hydroxyl compounds
+C12|Aldehydes, Ketones and Carboxylic Acids|carbonyl compounds;aldehydes;ketones;carboxylic acids;named reactions;aldol condensation
+C12|Amines|nitrogen compounds;diazonium salts;amides;hinsberg test
+C12|Biomolecules|carbohydrates;proteins;amino acids;nucleic acids;vitamins;enzymes
+C12|The p-Block Elements|p block;group 13 to 18;nitrogen family;oxygen family;halogens;noble gases
+C12|Practical Chemistry|salt analysis;qualitative analysis;titration;principles related to practical chemistry
+C12|*The Solid State|solid state;crystal lattice;unit cell;packing efficiency;crystal defects
+C12|*Surface Chemistry|adsorption;colloids;catalysis;emulsions
+C12|*General Principles and Processes of Isolation of Elements|metallurgy;extraction of metals;ores
+C12|*Polymers|polymerisation;addition polymers;condensation polymers
+C12|*Chemistry in Everyday Life|drugs;soaps and detergents;food additives
+M11|Sets|set theory;venn diagrams;union;intersection;subsets
+M11|Relations and Functions|domain;range;cartesian product;types of functions;graphs of functions
+M11|Trigonometric Functions|trigonometry;trig identities;trigonometric equations;radian measure;compound angles
+M11|Complex Numbers and Quadratic Equations|complex numbers;iota;argand plane;modulus and argument;quadratic equations
+M11|Linear Inequalities|inequalities;inequations;graphical solution
+M11|Permutations and Combinations|P&C;PnC;counting principle;factorial;nPr;nCr
+M11|Binomial Theorem|binomial expansion;general term;middle term;pascal's triangle
+M11|Sequences and Series|AP;GP;arithmetic progression;geometric progression;sum of series;AM GM
+M11|Straight Lines|coordinate geometry;slope;equation of a line;distance of a point from a line;angle between lines
+M11|Conic Sections|conics;circle;parabola;ellipse;hyperbola
+M11|Introduction to Three Dimensional Geometry|3D geometry;coordinates in space;distance formula;section formula
+M11|Limits and Derivatives|limits;derivatives;differentiation basics;first principle
+M11|Statistics|mean deviation;variance;standard deviation;measures of dispersion
+M11|Probability|events;sample space;axiomatic probability
+M11|*Principle of Mathematical Induction|PMI;mathematical induction
+M11|*Mathematical Reasoning|statements;logic;tautology
+M12|Relations and Functions|types of relations;equivalence relation;one-one function;onto function;composition of functions
+M12|Inverse Trigonometric Functions|ITF;inverse trig;principal value branch
+M12|Matrices|matrix;matrix operations;transpose;symmetric matrix;skew symmetric matrix
+M12|Determinants|determinant;minors and cofactors;adjoint;inverse of a matrix;cramer's rule;area of triangle
+M12|Continuity and Differentiability|continuity;differentiability;chain rule;implicit differentiation;logarithmic differentiation;rolle's theorem;mean value theorem
+M12|Application of Derivatives|AOD;maxima and minima;increasing and decreasing functions;tangents and normals;rate of change
+M12|Integrals|integration;indefinite integrals;definite integrals;integration by parts;partial fractions;substitution
+M12|Application of Integrals|area under curves;area between curves
+M12|Differential Equations|DE;order and degree;variable separable;homogeneous differential equations;linear differential equations
+M12|Vector Algebra|vectors;dot product;cross product;scalar triple product;section formula
+M12|Three Dimensional Geometry|3D geometry;direction cosines;lines in space;shortest distance between lines;planes
+M12|Linear Programming|LPP;optimisation;feasible region;corner point method
+M12|Probability|conditional probability;bayes theorem;random variable;binomial distribution;independent events
+B11|The Living World|diversity in living world;taxonomy;binomial nomenclature;taxonomic hierarchy
+B11|Biological Classification|five kingdom classification;monera;protista;fungi;viruses;lichens
+B11|Plant Kingdom|algae;bryophytes;pteridophytes;gymnosperms;angiosperms;alternation of generations
+Z11|Animal Kingdom|animal classification;chordates;non chordates;phylum;basis of classification
+B11|Morphology of Flowering Plants|root;stem;leaf;inflorescence;flower;fruit;seed;floral formula
+B11|Anatomy of Flowering Plants|plant tissues;meristematic tissue;tissue system;dicot and monocot anatomy;secondary growth
+Z11|Structural Organisation in Animals|animal tissues;cockroach;frog;earthworm
+B11|Cell: The Unit of Life|cell biology;cell theory;cell organelles;prokaryotic cell;eukaryotic cell
+Z11|Biomolecules|carbohydrates;proteins;lipids;enzymes;nucleic acids;metabolism
+B11|Cell Cycle and Cell Division|mitosis;meiosis;cell cycle phases;interphase
+B11|Photosynthesis in Higher Plants|photosynthesis;light reaction;dark reaction;calvin cycle;C4 pathway;photorespiration
+B11|Respiration in Plants|cellular respiration;glycolysis;krebs cycle;electron transport system;fermentation;respiratory quotient
+B11|Plant Growth and Development|plant hormones;plant growth regulators;auxin;gibberellin;cytokinin;photoperiodism;vernalisation
+Z11|Breathing and Exchange of Gases|respiration in humans;respiratory system;lungs;respiratory volumes;transport of gases
+Z11|Body Fluids and Circulation|blood;blood groups;heart;cardiac cycle;ECG;double circulation
+Z11|Excretory Products and their Elimination|excretion;kidney;nephron;urine formation;osmoregulation
+Z11|Locomotion and Movement|muscles;muscle contraction;skeletal system;joints
+Z11|Neural Control and Coordination|nervous system;neuron;nerve impulse;synapse;brain;reflex action
+Z11|Chemical Coordination and Integration|hormones;endocrine glands;endocrine system;mechanism of hormone action
+B11|*Transport in Plants|transpiration;water absorption;ascent of sap;translocation
+B11|*Mineral Nutrition|essential elements;nitrogen fixation;nitrogen cycle
+Z11|*Digestion and Absorption|digestive system;digestive enzymes;absorption of food
+B12|Sexual Reproduction in Flowering Plants|pollination;double fertilisation;embryo sac;pollen grain;apomixis;polyembryony
+Z12|Human Reproduction|male reproductive system;female reproductive system;gametogenesis;spermatogenesis;oogenesis;menstrual cycle;fertilisation
+Z12|Reproductive Health|contraception;STDs;STIs;infertility;ART;population control
+B12|Principles of Inheritance and Variation|genetics;mendel's laws;inheritance;sex determination;linkage;mutation;genetic disorders;pedigree analysis
+B12|Molecular Basis of Inheritance|DNA;RNA;DNA replication;transcription;translation;genetic code;lac operon;human genome project;DNA fingerprinting
+Z12|Evolution|origin of life;natural selection;darwinism;hardy weinberg principle;human evolution
+Z12|Human Health and Disease|diseases;immunity;immune system;AIDS;cancer;drugs and alcohol abuse
+B12|Microbes in Human Welfare|microbes;biogas;antibiotics;sewage treatment;biofertilisers;biocontrol agents
+Z12|Biotechnology: Principles and Processes|recombinant DNA technology;restriction enzymes;PCR;cloning vectors;gel electrophoresis
+Z12|Biotechnology and its Applications|GMO;genetically modified organisms;Bt cotton;gene therapy;RNA interference;transgenic animals
+B12|Organisms and Populations|ecology;population ecology;population interactions;population growth;adaptations
+B12|Ecosystem|food chain;food web;energy flow;ecological pyramids;productivity;decomposition
+B12|Biodiversity and Conservation|biodiversity;conservation;biodiversity hotspots;extinction;in situ and ex situ conservation
+B12|*Reproduction in Organisms|asexual reproduction;vegetative propagation
+B12|*Strategies for Enhancement in Food Production|plant breeding;animal husbandry;tissue culture;biofortification
+B12|*Environmental Issues|air pollution;water pollution;global warming;ozone depletion
+P10|Light – Reflection and Refraction|light;reflection;refraction;mirrors;lenses;mirror formula;lens formula
+P10|The Human Eye and the Colourful World|human eye;defects of vision;dispersion;scattering of light
+P10|Electricity|ohm's law;resistance;resistors in series and parallel;electric power;heating effect of current
+P10|Magnetic Effects of Electric Current|magnetic field;electromagnetism;solenoid;electric motor;domestic circuits
+C10|Chemical Reactions and Equations|chemical reactions;balancing equations;types of reactions;oxidation and reduction
+C10|Acids, Bases and Salts|acids;bases;salts;pH scale;neutralisation
+C10|Metals and Non-metals|metals;non metals;reactivity series;ionic compounds;corrosion
+C10|Carbon and its Compounds|carbon compounds;covalent bonding;homologous series;functional groups;organic chemistry basics
+BZ10|Life Processes|nutrition;respiration;transportation;excretion
+BZ10|Control and Coordination|nervous system;hormones;plant hormones;reflex action
+BZ10|How do Organisms Reproduce?|reproduction;asexual reproduction;sexual reproduction
+BZ10|Heredity|heredity and evolution;mendel's experiments;sex determination;inheritance
+BZ10|Our Environment|ecosystem;food chain;ozone layer;waste management
+M10|Real Numbers|fundamental theorem of arithmetic;HCF and LCM;irrational numbers
+M10|Polynomials|zeroes of a polynomial;relationship between zeroes and coefficients
+M10|Pair of Linear Equations in Two Variables|linear equations;substitution method;elimination method
+M10|Quadratic Equations|quadratic formula;discriminant;nature of roots
+M10|Arithmetic Progressions|AP;nth term;sum of n terms
+M10|Triangles|similar triangles;similarity criteria;basic proportionality theorem;BPT
+M10|Coordinate Geometry|distance formula;section formula
+M10|Introduction to Trigonometry|trigonometric ratios;trigonometric identities
+M10|Some Applications of Trigonometry|heights and distances;angle of elevation;angle of depression
+M10|Circles|tangent to a circle;number of tangents
+M10|Areas Related to Circles|sector;segment;area of circle
+M10|Surface Areas and Volumes|combination of solids;cone;cylinder;sphere;hemisphere
+M10|Statistics|mean;median;mode;grouped data
+M10|Probability|classical probability;events
+P9|Motion|distance and displacement;velocity;acceleration;equations of motion;uniform circular motion
+P9|Force and Laws of Motion|newton's laws;inertia;momentum;conservation of momentum
+P9|Gravitation|universal law of gravitation;free fall;mass and weight;thrust and pressure;buoyancy;archimedes principle
+P9|Work and Energy|work;kinetic energy;potential energy;power;conservation of energy
+P9|Sound|sound waves;echo;ultrasound;propagation of sound
+C9|Matter in Our Surroundings|states of matter;evaporation;change of state
+C9|Is Matter Around Us Pure?|mixtures;solutions;suspensions;colloids;separation techniques
+C9|Atoms and Molecules|laws of chemical combination;atomic mass;mole concept;chemical formulae
+C9|Structure of the Atom|atomic models;electrons protons neutrons;valency;isotopes;isobars
+BZ9|The Fundamental Unit of Life|cell;cell organelles;plasma membrane;nucleus
+BZ9|Tissues|plant tissues;animal tissues;meristematic tissue
+BZ9|Improvement in Food Resources|crop production;animal husbandry;fertilisers
+M9|Number Systems|irrational numbers;real numbers;decimal expansion;laws of exponents
+M9|Polynomials|remainder theorem;factor theorem;algebraic identities
+M9|Coordinate Geometry|cartesian plane;plotting points
+M9|Linear Equations in Two Variables|graph of linear equations;solutions of linear equations
+M9|Introduction to Euclid's Geometry|euclid's axioms;postulates
+M9|Lines and Angles|pairs of angles;parallel lines and transversal
+M9|Triangles|congruence of triangles;SAS;ASA;SSS;RHS
+M9|Quadrilaterals|parallelogram;mid point theorem
+M9|Circles|chords;angle subtended by an arc;cyclic quadrilaterals
+M9|Heron's Formula|area of triangle;herons formula
+M9|Surface Areas and Volumes|cone;sphere;hemisphere;cylinder
+M9|Statistics|bar graphs;histograms;frequency polygons`;
+
+function normTxt(s){
+  return (s||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+}
+const CHAPTERS = CHAPTER_DATA.trim().split('\n').map((line, idx)=>{
+  const [code, rawName, aliasStr=''] = line.split('|');
+  const m = code.match(/^([A-Z]+)(\d+)$/);
+  const old = rawName.startsWith('*');
+  const name = old ? rawName.slice(1) : rawName;
+  const aliases = aliasStr.split(';').map(s=>s.trim()).filter(Boolean);
+  return { id:idx, subj:m[1], klass:m[2], name, aliases, old,
+    norm:normTxt(name), aliasNorm:aliases.map(normTxt) };
+});
+// Detailed sub-topics per chapter (NCERT topic headings + the named laws,
+// reactions and processes inside them). Lets the page work out the chapter
+// from any specific concept typed, and suggest the right tags.
+const CONCEPT_DATA = `P11|Units and Measurements|SI units;base units;derived units;fundamental quantities;dimensional formula;principle of homogeneity;least count;vernier callipers;screw gauge;absolute error;relative error;percentage error;propagation of errors;rounding off;parallax method;order of magnitude
+P11|Motion in a Straight Line|position time graph;velocity time graph;displacement;distance;average velocity;instantaneous velocity;average speed;uniform acceleration;free fall;motion under gravity;stopping distance;reaction time;relative velocity in one dimension;area under v-t graph
+P11|Motion in a Plane|scalars and vectors;vector addition;triangle law of vector addition;parallelogram law;resolution of vectors;unit vector;time of flight;maximum height;horizontal range;trajectory of projectile;centripetal acceleration;angular velocity;river boat problems;rain and umbrella problems
+P11|Laws of Motion|newton's first law;newton's second law;newton's third law;inertia;impulse;conservation of momentum;static friction;kinetic friction;coefficient of friction;angle of repose;rolling friction;tension;pulley problems;atwood machine;pseudo force;banking of roads;centripetal force;equilibrium of concurrent forces;connected bodies
+P11|Work, Energy and Power|work done by variable force;work done by constant force;conservative force;non conservative force;potential energy of a spring;mechanical energy;elastic collision;inelastic collision;coefficient of restitution;motion in a vertical circle;mass energy equivalence
+P11|System of Particles and Rotational Motion|centre of mass of a rod;motion of centre of mass;angular acceleration;moment of a force;couple;equilibrium of a rigid body;radius of gyration;parallel axis theorem;perpendicular axis theorem;moment of inertia of ring;moment of inertia of disc;moment of inertia of sphere;conservation of angular momentum;rolling motion;rotational kinetic energy;kinematics of rotational motion
+P11|Gravitation|newton's law of gravitation;gravitational constant;variation of g with height;variation of g with depth;gravitational field;gravitational potential energy;orbital velocity;time period of satellite;geostationary satellite;energy of an orbiting satellite;weightlessness;law of orbits;law of areas;law of periods
+P11|Mechanical Properties of Solids|elastic behaviour;stress strain curve;elastic limit;shear modulus;modulus of rigidity;poisson's ratio;elastic potential energy;tensile stress;compressive stress;hydraulic stress;breaking stress
+P11|Mechanical Properties of Fluids|hydrostatic pressure;gauge pressure;atmospheric pressure;hydraulic lift;streamline flow;turbulent flow;equation of continuity;bernoulli's principle;torricelli's law;venturimeter;dynamic lift;stokes law;terminal velocity;reynolds number;surface energy;angle of contact;capillary rise;excess pressure in drops and bubbles
+P11|Thermal Properties of Matter|temperature scales;linear expansion;area expansion;volume expansion;anomalous expansion of water;heat capacity;principle of calorimetry;change of state;melting point;boiling point;thermal conductivity;newton's law of cooling;stefan's law;wien's displacement law;blackbody radiation;greenhouse effect
+P11|Thermodynamics|thermal equilibrium;zeroth law of thermodynamics;first law of thermodynamics;internal energy;work done by a gas;Cp and Cv;isochoric process;isobaric process;cyclic process;second law of thermodynamics;reversible process;irreversible process;efficiency of heat engine;coefficient of performance;carnot cycle
+P11|Kinetic Theory|molecular nature of matter;pressure of an ideal gas;kinetic interpretation of temperature;avogadro's number;law of equipartition of energy;specific heat capacity of gases;monoatomic gas;diatomic gas;average speed;most probable speed;boltzmann constant;dalton's law of partial pressures
+P11|Oscillations|periodic motion;oscillatory motion;displacement in SHM;velocity in SHM;acceleration in SHM;energy in SHM;time period;frequency;angular frequency;phase;spring constant;springs in series and parallel;forced oscillations;resonance
+P11|Waves|transverse waves;longitudinal waves;wavelength;wave number;speed of a wave on a string;speed of sound;newton's formula;laplace correction;principle of superposition;reflection of waves;stationary waves;nodes and antinodes;harmonics;closed organ pipe;open organ pipe;fundamental frequency;overtones
+P12|Electric Charges and Fields|quantisation of charge;conservation of charge;charging by induction;superposition principle;electric field due to a point charge;electric flux;dipole in a uniform field;torque on a dipole;continuous charge distribution;field due to infinite line charge;field due to infinite plane sheet;field due to spherical shell;linear charge density;surface charge density
+P12|Electrostatic Potential and Capacitance|potential due to a point charge;potential due to a dipole;potential difference;relation between field and potential;electrostatic potential energy;conductors in electrostatics;electrostatic shielding;parallel plate capacitor;capacitors in series;capacitors in parallel;energy stored in a capacitor;energy density;dielectric constant;polarisation;van de graaff generator
+P12|Current Electricity|electric current;drift velocity;mobility;current density;conductivity;temperature dependence of resistance;resistors in series and parallel;internal resistance;emf;terminal voltage;cells in series and parallel;electrical power;electrical energy;colour code of resistors;junction rule;loop rule;ohmic and non ohmic conductors
+P12|Moving Charges and Magnetism|oersted's experiment;magnetic force on a moving charge;motion in a magnetic field;helical motion;velocity selector;force on a current carrying conductor;field due to a circular loop;field on the axis of a loop;solenoid;toroid;force between parallel currents;definition of ampere;torque on a current loop;magnetic dipole moment;conversion of galvanometer to ammeter;conversion of galvanometer to voltmeter
+P12|Magnetism and Matter|magnetic field lines;bar magnet as a solenoid;magnetic dipole in a uniform field;gauss's law for magnetism;magnetisation;magnetic intensity;magnetic susceptibility;permeability;hysteresis;curie law;permanent magnets;electromagnets;magnetic declination;angle of dip
+P12|Electromagnetic Induction|magnetic flux;motional emf;induced emf;induced current;ac generator;self induction;mutual induction;inductance of a solenoid;energy stored in an inductor;fleming's right hand rule
+P12|Alternating Current|peak value;rms value;ac voltage applied to a resistor;ac voltage applied to an inductor;ac voltage applied to a capacitor;phasors;inductive reactance;capacitive reactance;impedance;series LCR circuit;sharpness of resonance;quality factor;power in ac circuit;wattless current;LC oscillations;step up transformer;step down transformer
+P12|Electromagnetic Waves|maxwell's equations;sources of em waves;nature of em waves;radio waves;microwaves;infrared waves;visible light;ultraviolet rays;x rays;gamma rays;speed of light
+P12|Ray Optics and Optical Instruments|spherical mirrors;mirror formula;magnification;refractive index;snell's law;real and apparent depth;critical angle;optical fibres;mirage;refraction at a spherical surface;lens maker's formula;thin lens formula;power of a lens;combination of lenses;refraction through a prism;angle of minimum deviation;dispersion;scattering of light;rainbow;simple microscope;compound microscope;astronomical telescope;reflecting telescope;magnifying power
+P12|Wave Optics|wavefront;refraction using huygens principle;coherent sources;constructive interference;destructive interference;fringe width;single slit diffraction;resolving power;malus law;brewster's law;polaroids;doppler effect in light
+P12|Dual Nature of Radiation and Matter|electron emission;work function;threshold frequency;stopping potential;einstein's photoelectric equation;particle nature of light;wave nature of matter;davisson germer experiment;photocell
+P12|Atoms|alpha particle scattering;distance of closest approach;impact parameter;bohr's postulates;energy levels;radius of bohr orbit;line spectra;lyman series;balmer series;paschen series;ionisation energy of hydrogen
+P12|Nuclei|atomic mass unit;composition of nucleus;isotopes;isobars;isotones;nuclear size;nuclear density;nuclear force;binding energy per nucleon;mass energy relation;alpha decay;beta decay;gamma decay;law of radioactive decay;half life;mean life;chain reaction;nuclear reactor
+P12|Semiconductor Electronics: Materials, Devices and Simple Circuits|energy bands;conductors insulators and semiconductors;intrinsic semiconductor;extrinsic semiconductor;n type semiconductor;p type semiconductor;doping;holes;forward bias;reverse bias;depletion layer;barrier potential;half wave rectifier;full wave rectifier;LED;photodiode;solar cell;transistor as an amplifier;AND OR NOT gates;NAND and NOR gates
+C11|Some Basic Concepts of Chemistry|dalton's atomic theory;law of conservation of mass;law of definite proportions;law of multiple proportions;gay lussac's law of gaseous volumes;avogadro's law;molar mass;percentage composition;molecular formula;balancing chemical equations;mole fraction;molality;mass percent;equivalent weight
+C11|Structure of Atom|discovery of electron;cathode rays;thomson model;rutherford's nuclear model;atomic number;mass number;electromagnetic radiation;planck's quantum theory;bohr's model for hydrogen atom;dual behaviour of matter;de broglie relation;heisenberg's uncertainty principle;schrodinger equation;shapes of orbitals;pauli exclusion principle;hund's rule;nodes;energies of orbitals;n+l rule
+C11|Classification of Elements and Periodicity in Properties|mendeleev's periodic table;modern periodic law;s p d f blocks;ionic radius;electron gain enthalpy;valency;metallic character;periodic trends;diagonal relationship;anomalous properties of second period;nomenclature of elements with atomic number above 100
+C11|Chemical Bonding and Molecular Structure|kossel lewis approach;octet rule;lewis structures;formal charge;ionic bond;lattice enthalpy;bond length;bond angle;bond enthalpy;bond order;resonance structures;polarity of bonds;fajan's rules;valence bond theory;sigma bond;pi bond;sp sp2 sp3 hybridisation;sp3d and sp3d2 hybridisation;shapes of molecules;bonding and antibonding orbitals;paramagnetism of oxygen
+C11|Thermodynamics|system and surroundings;state functions;internal energy;extensive and intensive properties;heat capacity;bomb calorimeter;standard enthalpy of formation;enthalpy of combustion;enthalpy of atomisation;born haber cycle;spontaneity;second law of thermodynamics;third law of thermodynamics;gibbs energy and equilibrium
+C11|Equilibrium|equilibrium constant;Kp and Kc;law of mass action;reaction quotient;factors affecting equilibrium;arrhenius concept of acids and bases;bronsted lowry acids and bases;lewis acids and bases;ionic product of water;pH scale;ionisation constant;Ka and Kb;degree of ionisation;common ion effect;hydrolysis of salts;buffer solution;henderson equation;Ksp
+C11|Redox Reactions|oxidising agent;reducing agent;electron transfer reactions;oxidation state;disproportionation reaction;combination reaction;decomposition reaction;displacement reaction;ion electron method;oxidation number method;redox titration;electrode processes
+C11|Organic Chemistry – Some Basic Principles and Techniques|tetravalence of carbon;structural formula;bond line notation;classification of organic compounds;functional groups;homologous series;structural isomerism;stereoisomerism;homolytic cleavage;heterolytic cleavage;carbocation;carbanion;free radicals;electrophiles;nucleophiles;electromeric effect;hyperconjugation;mesomeric effect;sublimation;crystallisation;distillation;chromatography;lassaigne's test;estimation of elements;kjeldahl method;dumas method
+C11|Hydrocarbons|preparation of alkanes;wurtz reaction;kolbe's electrolysis;halogenation;conformations of ethane;newman projection;sawhorse projection;preparation of alkenes;markovnikov's rule;anti markovnikov addition;peroxide effect;ozonolysis;geometrical isomerism;acidic character of alkynes;aromaticity;huckel rule;electrophilic substitution;friedel crafts reaction;nitration;sulphonation;directive influence of functional groups;carcinogenicity
+C12|Solutions|types of solutions;concentration terms;solubility;henry's law constant;vapour pressure;ideal solutions;non ideal solutions;positive deviation;negative deviation;azeotropes;relative lowering of vapour pressure;elevation of boiling point;depression in freezing point;osmosis;reverse osmosis;abnormal molar mass;isotonic solutions
+C12|Electrochemistry|electrode potential;standard hydrogen electrode;electrochemical series;cell potential;emf of a cell;gibbs energy and emf;equilibrium constant from nernst equation;molar conductivity;limiting molar conductivity;conductivity cell;faraday's laws of electrolysis;products of electrolysis;batteries;dry cell;lead storage battery;fuel cells;corrosion
+C12|Chemical Kinetics|average rate;instantaneous rate;factors affecting rate of reaction;rate constant;molecularity;zero order reaction;first order reaction;pseudo first order reaction;units of rate constant;activation energy;collision theory;effect of catalyst;temperature dependence of rate
+C12|The d- and f-Block Elements|electronic configuration of d block elements;general properties of transition elements;variable oxidation states;magnetic properties;coloured ions;catalytic properties;interstitial compounds;alloy formation;potassium dichromate;potassium permanganate;lanthanoid contraction;actinoid contraction;inner transition elements
+C12|Coordination Compounds|double salts;coordination number;coordination entity;central atom;denticity;chelate;ambidentate ligands;homoleptic and heteroleptic complexes;geometrical isomerism;optical isomerism;linkage isomerism;ionisation isomerism;spectrochemical series;high spin and low spin;colour in coordination compounds;stability of complexes;EAN rule;bonding in metal carbonyls
+C12|Haloalkanes and Haloarenes|classification of halogen compounds;preparation from alcohols;finkelstein reaction;swarts reaction;sandmeyer reaction;stereochemistry;chirality;optical activity;racemic mixture;inversion of configuration;saytzeff rule;grignard reagent;wurtz fittig reaction;fittig reaction;polyhalogen compounds;DDT;chloroform
+C12|Alcohols, Phenols and Ethers|classification of alcohols;preparation of alcohols;hydroboration oxidation;preparation of phenols;acidity of alcohols;acidity of phenols;esterification;dehydration of alcohols;oxidation of alcohols;lucas test;reimer tiemann reaction;kolbe's reaction;williamson ether synthesis;cleavage of ethers;electrophilic substitution in phenols
+C12|Aldehydes, Ketones and Carboxylic Acids|nomenclature of carbonyl compounds;rosenmund reduction;stephen reaction;etard reaction;gattermann koch reaction;nucleophilic addition;clemmensen reduction;wolff kishner reduction;tollens test;fehling's test;cannizzaro reaction;cross aldol condensation;haloform reaction;acidity of carboxylic acids;HVZ reaction;decarboxylation
+C12|Amines|classification of amines;basicity of amines;gabriel phthalimide synthesis;hoffmann bromamide degradation;carbylamine reaction;acylation of amines;hinsberg's reagent;diazotisation;coupling reactions;azo dyes;preparation of amines
+C12|Biomolecules|monosaccharides;glucose;fructose;sucrose;maltose;lactose;starch;cellulose;glycogen;glycosidic linkage;peptide bond;primary structure of proteins;secondary structure;alpha helix;tertiary structure;denaturation of proteins;DNA and RNA;nucleotides;hormones
+C12|The p-Block Elements|group 13 elements;boron;group 14 elements;group 15 elements;nitrogen;ammonia;nitric acid;phosphorus;phosphine;oxoacids of phosphorus;group 16 elements;ozone;sulphuric acid;contact process;group 17 elements;chlorine;hydrogen chloride;interhalogen compounds;oxoacids of halogens;group 18 elements;xenon compounds;allotropes
+C12|Practical Chemistry|detection of elements;tests for functional groups;cation analysis;anion analysis;preparation of inorganic compounds;mohr's salt;potash alum;acid base titration;chemistry involved in titrimetric exercises
+M11|Sets|types of sets;empty set;finite and infinite sets;power set;universal set;complement of a set;difference of sets;de morgan's laws;operations on sets;intervals;roster form;set builder form
+M11|Relations and Functions|ordered pairs;relation;function;real valued functions;identity function;constant function;polynomial function;rational function;modulus function;signum function;greatest integer function;algebra of functions
+M11|Trigonometric Functions|degree and radian measure;trigonometric ratios;signs of trigonometric functions;domain and range of trigonometric functions;graphs of trigonometric functions;sum and difference formulas;multiple angle formulas;double angle formulas;triple angle formulas;product to sum formulas;sum to product formulas;general solution;allied angles
+M11|Complex Numbers and Quadratic Equations|algebra of complex numbers;conjugate of complex number;polar form;argument;square root of a complex number;roots of quadratic equation;quadratic equations with complex roots;euler form;cube roots of unity
+M11|Linear Inequalities|algebraic solution of inequalities;number line;system of linear inequalities;graphical representation
+M11|Permutations and Combinations|fundamental principle of counting;permutations with repetition;permutations of alike objects;circular permutations;combinations;selection;arrangement;distribution of objects
+M11|Binomial Theorem|binomial coefficients;expansion;independent term;greatest term;sum of coefficients;binomial theorem for positive integral index
+M11|Sequences and Series|sequence;series;nth term;sum of AP;sum of GP;arithmetic mean;geometric mean;relation between AM and GM;sum of n natural numbers;sum of squares;sum of cubes;infinite GP;arithmetico geometric progression;harmonic progression
+M11|Straight Lines|slope of a line;parallel and perpendicular lines;collinearity;point slope form;two point form;slope intercept form;intercept form;normal form;general equation of a line;distance between parallel lines;family of lines
+M11|Conic Sections|sections of a cone;standard equation of circle;general equation of circle;focus and directrix;latus rectum;eccentricity;standard equation of parabola;standard equation of ellipse;major axis;minor axis;standard equation of hyperbola;transverse axis;conjugate axis;rectangular hyperbola;tangents to conics
+M11|Introduction to Three Dimensional Geometry|coordinate axes;coordinate planes;octants;distance between two points;section formula in 3D;centroid
+M11|Limits and Derivatives|intuitive idea of derivatives;limits of polynomials;limits of rational functions;standard limits;limits of trigonometric functions;limits of exponential and logarithmic functions;product rule;quotient rule;algebra of derivatives
+M11|Statistics|mean deviation about mean;mean deviation about median;range;variance of ungrouped data;variance of grouped data;coefficient of variation;shortcut method
+M11|Probability|random experiment;outcomes;types of events;mutually exclusive events;exhaustive events;complement of an event;addition rule of probability;equally likely outcomes
+M12|Relations and Functions|reflexive relation;symmetric relation;transitive relation;equivalence classes;injective function;surjective function;bijective function;invertible function;inverse of a function;binary operations
+M12|Inverse Trigonometric Functions|domain and range of inverse trigonometric functions;graphs of inverse trigonometric functions;properties of inverse trigonometric functions;sin inverse;cos inverse;tan inverse
+M12|Matrices|order of a matrix;types of matrices;equality of matrices;addition of matrices;multiplication of matrices;scalar multiplication;elementary operations;invertible matrices;identity matrix;diagonal matrix;zero matrix
+M12|Determinants|properties of determinants;expansion of determinant;minors;cofactors;singular matrix;system of linear equations;consistency of a system;matrix method;area of triangle using determinants
+M12|Continuity and Differentiability|continuity of a function;algebra of continuous functions;derivatives of composite functions;derivatives of inverse trigonometric functions;exponential and logarithmic functions;derivatives of parametric functions;second order derivative
+M12|Application of Derivatives|rate of change of quantities;increasing functions;decreasing functions;equation of tangent;equation of normal;approximations;local maxima;local minima;first derivative test;second derivative test;absolute maxima and minima;critical points
+M12|Integrals|integration as inverse of differentiation;standard integrals;integration by substitution;integration using trigonometric identities;integrals of particular functions;integration by partial fractions;definite integral as limit of a sum;fundamental theorem of calculus;properties of definite integrals;evaluation of definite integrals
+M12|Application of Integrals|area bounded by a curve and a line;area of a circle;area of an ellipse;area between two curves
+M12|Differential Equations|general solution;particular solution;formation of differential equation;variable separable method;homogeneous equation;integrating factor;first order linear differential equation
+M12|Vector Algebra|types of vectors;position vector;direction cosines of a vector;addition of vectors;multiplication of vector by scalar;components of a vector;projection of a vector;scalar product;vector product;angle between two vectors;collinear vectors;coplanar vectors
+M12|Three Dimensional Geometry|direction ratios;equation of a line in space;angle between two lines;skew lines;distance between parallel lines;vector equation of a line;cartesian equation of a line;equation of a plane
+M12|Linear Programming|linear programming problem;objective function;constraints;decision variables;graphical method;feasible solution;optimal solution;bounded and unbounded regions
+M12|Probability|multiplication theorem on probability;independent events;theorem of total probability;random variables;probability distribution;mean of a random variable;variance of a random variable;bernoulli trials
+B11|The Living World|characteristics of living organisms;nomenclature;classification;taxonomic categories;species;genus;family;order;class;phylum;kingdom;herbarium;botanical gardens;museum;zoological parks;taxonomic key
+B11|Biological Classification|two kingdom classification;whittaker classification;archaebacteria;eubacteria;cyanobacteria;chrysophytes;dinoflagellates;euglenoids;slime moulds;protozoans;phycomycetes;ascomycetes;basidiomycetes;deuteromycetes;viroids;bacteriophage;TMV
+B11|Plant Kingdom|chlorophyceae;phaeophyceae;rhodophyceae;liverworts;mosses;ferns;selaginella;heterospory;cycas;pinus;dicotyledons;monocotyledons;haplontic life cycle;diplontic life cycle;haplo diplontic life cycle;sporophyte;gametophyte
+Z11|Animal Kingdom|levels of organisation;symmetry;diploblastic;triploblastic;coelom;metameric segmentation;notochord;porifera;coelenterata;cnidaria;ctenophora;platyhelminthes;aschelminthes;annelida;arthropoda;mollusca;echinodermata;hemichordata;chordata;pisces;amphibia;reptilia;aves;mammalia
+B11|Morphology of Flowering Plants|tap root;fibrous root;modifications of root;modifications of stem;venation;phyllotaxy;compound leaf;modifications of leaf;racemose inflorescence;cymose inflorescence;aestivation;placentation;androecium;gynoecium;hypogynous;perigynous;epigynous;fabaceae;solanaceae;liliaceae;semi technical description
+B11|Anatomy of Flowering Plants|meristematic tissues;permanent tissues;simple tissues;complex tissues;xylem;phloem;parenchyma;collenchyma;sclerenchyma;epidermal tissue system;ground tissue system;vascular tissue system;stomata;dicot root;monocot root;dicot stem;monocot stem;dorsiventral leaf;isobilateral leaf;vascular cambium;cork cambium;annual rings;heartwood;sapwood;bark
+Z11|Structural Organisation in Animals|epithelial tissue;connective tissue;muscular tissue;neural tissue;cell junctions;areolar tissue;adipose tissue;cartilage;bone;morphology of frog;anatomy of frog;anatomy of cockroach;anatomy of earthworm
+B11|Cell: The Unit of Life|cell membrane;fluid mosaic model;cell wall;endomembrane system;endoplasmic reticulum;golgi apparatus;lysosomes;vacuoles;mitochondria;plastids;chloroplast;ribosomes;cytoskeleton;cilia and flagella;centrosome and centrioles;nucleus;chromosomes;microbodies;bacterial cell
+Z11|Biomolecules|chemical constituents of living tissues;primary metabolites;secondary metabolites;amino acids;polysaccharides;nucleotides;structure of proteins;enzyme substrate complex;factors affecting enzyme activity;classification of enzymes;cofactors;coenzymes;competitive inhibition;activation energy
+B11|Cell Cycle and Cell Division|G1 phase;S phase;G2 phase;M phase;G0 phase;prophase;metaphase;anaphase;telophase;cytokinesis;meiosis I;meiosis II;leptotene;zygotene;pachytene;diplotene;diakinesis;crossing over;synaptonemal complex;chiasmata;significance of mitosis;significance of meiosis
+B11|Photosynthesis in Higher Plants|early experiments on photosynthesis;site of photosynthesis;photosynthetic pigments;chlorophyll a;light harvesting complex;photosystem I;photosystem II;Z scheme;cyclic photophosphorylation;non cyclic photophosphorylation;photolysis of water;chemiosmotic hypothesis;C3 cycle;RuBisCO;kranz anatomy;hatch and slack pathway;factors affecting photosynthesis;blackman's law of limiting factors
+B11|Respiration in Plants|aerobic respiration;anaerobic respiration;EMP pathway;pyruvate oxidation;TCA cycle;citric acid cycle;oxidative phosphorylation;ATP synthase;respiratory balance sheet;amphibolic pathway;alcoholic fermentation;lactic acid fermentation
+B11|Plant Growth and Development|growth rate;arithmetic growth;geometric growth;sigmoid growth curve;differentiation;dedifferentiation;redifferentiation;plasticity;ethylene;abscisic acid;apical dominance;seed dormancy;short day plants;long day plants
+Z11|Breathing and Exchange of Gases|respiratory organs;human respiratory system;alveoli;mechanism of breathing;inspiration;expiration;tidal volume;vital capacity;residual volume;exchange of gases;oxygen dissociation curve;transport of oxygen;transport of carbon dioxide;regulation of respiration;asthma;emphysema;occupational respiratory disorders
+Z11|Body Fluids and Circulation|blood plasma;formed elements;RBC;WBC;platelets;ABO blood group;Rh factor;coagulation of blood;lymph;human circulatory system;chambers of heart;cardiac output;heart sounds;electrocardiograph;regulation of cardiac activity;hypertension;coronary artery disease;angina;heart failure;systemic circulation;pulmonary circulation
+Z11|Excretory Products and their Elimination|ammonotelism;ureotelism;uricotelism;human excretory system;structure of kidney;glomerular filtration;GFR;tubular reabsorption;tubular secretion;counter current mechanism;regulation of kidney function;ADH;renin angiotensin;micturition;role of other organs in excretion;uremia;renal calculi;glomerulonephritis;dialysis;kidney transplantation
+Z11|Locomotion and Movement|types of movement;amoeboid movement;ciliary movement;muscular movement;skeletal muscle;sarcomere;actin;myosin;sliding filament theory;axial skeleton;appendicular skeleton;synovial joints;myasthenia gravis;tetany;muscular dystrophy;arthritis;osteoporosis;gout
+Z11|Neural Control and Coordination|central nervous system;peripheral nervous system;resting potential;action potential;conduction of nerve impulse;transmission of impulse;electrical synapse;chemical synapse;neurotransmitters;forebrain;midbrain;hindbrain;cerebrum;cerebellum;medulla;hypothalamus;reflex arc
+Z11|Chemical Coordination and Integration|pituitary gland;pineal gland;thyroid gland;parathyroid gland;thymus;adrenal gland;pancreas;insulin;glucagon;testis;ovary;hormones of heart kidney and gastrointestinal tract;hormone receptors;goitre;diabetes mellitus;addison's disease;second messenger
+B12|Sexual Reproduction in Flowering Plants|pre fertilisation events;stamen;microsporangium;microsporogenesis;pistil;megasporangium;megasporogenesis;ovule;outbreeding devices;self incompatibility;pollen pistil interaction;artificial hybridisation;emasculation;triple fusion;endosperm;embryo development;seed;fruit;parthenocarpy;agents of pollination
+Z12|Human Reproduction|testis;ovary;structure of sperm;phases of menstrual cycle;ovulation;fertilisation and implantation;pregnancy;embryonic development;placenta;parturition;lactation;hormones in reproduction
+Z12|Reproductive Health|reproductive health problems;amniocentesis;population stabilisation;birth control;natural methods of contraception;barrier methods;IUDs;oral contraceptive pills;sterilisation;medical termination of pregnancy;MTP;IVF;ZIFT;GIFT;ICSI;artificial insemination
+B12|Principles of Inheritance and Variation|monohybrid cross;dihybrid cross;law of dominance;law of segregation;law of independent assortment;incomplete dominance;codominance;multiple alleles;polygenic inheritance;pleiotropy;chromosomal theory of inheritance;recombination;sex linked inheritance;haemophilia;colour blindness;sickle cell anaemia;thalassemia;phenylketonuria;down's syndrome;klinefelter's syndrome;turner's syndrome;test cross;punnett square
+B12|Molecular Basis of Inheritance|structure of DNA;double helix;packaging of DNA;nucleosome;search for genetic material;griffith experiment;hershey chase experiment;RNA world;semi conservative replication;meselson and stahl experiment;DNA polymerase;transcription unit;types of RNA;splicing;codon;tRNA;mutations;regulation of gene expression;operon;VNTR
+Z12|Evolution|theories of origin of life;miller's experiment;evidences of evolution;homologous organs;analogous organs;adaptive radiation;biological evolution;mechanism of evolution;mutation theory;gene flow;genetic drift;founder effect;types of natural selection;lamarckism;origin and evolution of man;industrial melanism
+Z12|Human Health and Disease|pathogens;typhoid;pneumonia;common cold;malaria;amoebiasis;ascariasis;filariasis;ringworm;innate immunity;acquired immunity;active immunity;passive immunity;vaccination;allergies;autoimmunity;lymphoid organs;structure of antibody;HIV;cancer detection and treatment;adolescence;addiction
+B12|Microbes in Human Welfare|microbes in household products;fermented beverages;microbes in industrial products;statins;cyclosporin A;primary treatment;secondary treatment;activated sludge;BOD;methanogens;bacillus thuringiensis;trichoderma;baculoviruses;mycorrhiza;nitrogen fixing bacteria
+Z12|Biotechnology: Principles and Processes|genetic engineering;tools of recombinant DNA technology;restriction endonuclease;palindromic sequence;sticky ends;DNA ligase;plasmids;origin of replication;selectable marker;insertional inactivation;competent host;transformation;gene gun;microinjection;bioreactors;downstream processing;agarose gel electrophoresis
+Z12|Biotechnology and its Applications|biotechnological applications in agriculture;pest resistant plants;cry genes;meloidogyne incognita;genetically engineered insulin;ADA deficiency;molecular diagnosis;ELISA;ethical issues;biopiracy;GEAC;golden rice
+B12|Organisms and Populations|population attributes;birth rate;death rate;age pyramids;population density;exponential growth;logistic growth;carrying capacity;r and K selection;life history variation;mutualism;competition;predation;parasitism;commensalism;amensalism;gause's competitive exclusion principle;resource partitioning
+B12|Ecosystem|ecosystem structure and function;primary productivity;gross primary productivity;net primary productivity;decomposition process;detritus;trophic levels;grazing food chain;detritus food chain;pyramid of numbers;pyramid of biomass;pyramid of energy;ecological succession;nutrient cycling;carbon cycle;phosphorus cycle
+B12|Biodiversity and Conservation|genetic diversity;species diversity;ecological diversity;species area relationship;loss of biodiversity;evil quartet;alien species invasions;co extinctions;rivet popper hypothesis;sacred groves;biosphere reserves;national parks;wildlife sanctuaries;IUCN red list;cryopreservation`;
+(function attachConcepts(){
+  const byKey = new Map(CHAPTERS.map(c=> [c.subj + c.klass + '|' + c.name, c]));
+  CHAPTERS.forEach(c=>{ c.concepts = []; c.conceptNorm = []; });
+  CONCEPT_DATA.split('\n').forEach(line=>{
+    const [code, name, list=''] = line.split('|');
+    const ch = byKey.get(code + '|' + name);
+    if(!ch) return;
+    ch.concepts = list.split(';').map(s=>s.trim()).filter(Boolean);
+    ch.conceptNorm = ch.concepts.map(normTxt);
+  });
+})();
+// Every known tag once, for autocomplete in the "Other names" box.
+const ALL_TAGS = (()=>{
+  const seen = new Set(), out = [];
+  CHAPTERS.forEach(c=> [...c.aliases, ...c.concepts].forEach(t=>{
+    const k = t.toLowerCase(); if(!seen.has(k)){ seen.add(k); out.push({ t, n:normTxt(t), ch:c }); }
+  }));
+  return out;
+})();
+const SUBJ_CODE = { Physics:'P', Chemistry:'C', Mathematics:'M', Botany:'B', Zoology:'Z' };
+const SUBJ_NAME = { P:'Physics', C:'Chemistry', M:'Maths', B:'Botany', Z:'Zoology', BZ:'Biology' };
+const SUBJ_COLOR = { P:'#3D6FA8', C:'#C9791F', M:'#8C5FB0', B:'#4C9A6A', Z:'#C1503D', BZ:'#4C9A6A' };
+
+// 2 = this exact subject, 1 = related (other half of biology), 0 = unrelated
+function subjMatch(ch, subject){
+  const code = SUBJ_CODE[subject];
+  if(!code) return 0;
+  if(ch.subj === code || (ch.subj === 'BZ' && (code === 'B' || code === 'Z'))) return 2;
+  if((code === 'B' || code === 'Z') && (ch.subj === 'B' || ch.subj === 'Z' || ch.subj === 'BZ')) return 1;
+  return 0;
+}
+function examAllows(ch, exam){
+  if(exam === 'JEE') return ['P','C','M'].includes(ch.subj);
+  if(exam === 'NEET') return ch.subj !== 'M';
+  return true;
+}
+
+// Chapters for the chosen exam/subject/class, shown as tappable chips.
+function contextChapters(){
+  const s = uploadState.subject, k = uploadState.klass;
+  let pool = CHAPTERS.filter(c=> subjMatch(c, s) === 2);
+  // For Botany/Zoology, also list the other half of biology after it (coaching
+  // splits differ), so nothing a student expects is missing.
+  const related = CHAPTERS.filter(c=> subjMatch(c, s) === 1);
+  const hasClass = k && pool.concat(related).some(c=> c.klass === k);
+  const byClass = list => hasClass ? list.filter(c=> c.klass === k) : list.filter(c=> c.klass === '11' || c.klass === '12');
+  const ordered = [...byClass(pool), ...byClass(related)];
+  ordered.sort((a,b)=> (a.old - b.old)); // current syllabus first, older at the end (stable)
+  const note = k && !hasClass ? `No NCERT list for Class ${k} yet — showing Class 11–12. You can still type any name.` : '';
+  return { list: ordered, note, showClass: !hasClass };
+}
+
+function levenshteinCapped(a, b, max){
+  if(Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({length:b.length+1}, (_,j)=>j);
+  for(let i=1; i<=a.length; i++){
+    const cur = [i]; let rowMin = i;
+    for(let j=1; j<=b.length; j++){
+      cur[j] = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1] + (a[i-1]===b[j-1]?0:1));
+      if(cur[j] < rowMin) rowMin = cur[j];
+    }
+    if(rowMin > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+// Scores a query against one text: exact > starts with > contains > every word
+// matches (prefix or small typo). Typos are allowed only on words of 4+ letters.
+function scoreText(nq, toks, text){
+  if(!text) return -1;
+  if(text === nq) return 1000;
+  if(text.startsWith(nq)) return 900;
+  if((' ' + text).includes(' ' + nq)) return 760; // starts a word, not buried inside one
+  const words = text.split(' ');
+  let total = 0;
+  for(const t of toks){
+    let best = -1;
+    for(const w of words){
+      if(w === t){ best = Math.max(best, 60); continue; }
+      if(w.startsWith(t)){ best = Math.max(best, 45); continue; }
+      if(t.length >= 5){
+        // typo tolerance: compare with the whole word and with its prefix
+        // (one letter shorter/longer too), so half-typed misspellings work
+        const max = t.length <= 7 ? 1 : 2;
+        let d = levenshteinCapped(t, w, max);
+        for(let L = t.length - 1; L <= t.length + 1; L++) d = Math.min(d, levenshteinCapped(t, w.slice(0, L), max));
+        if(d <= max) best = Math.max(best, 34 - d*10);
+      }
+    }
+    if(best < 0) return -1;
+    total += best;
+  }
+  return 400 + total;
+}
+function searchChapters(q){
+  const nq = normTxt(q);
+  if(!nq) return [];
+  const toks = nq.split(' ');
+  const out = [];
+  for(const c of CHAPTERS){
+    if(!examAllows(c, uploadState.exam)) continue;
+    let score = scoreText(nq, toks, c.norm), via = '';
+    c.aliasNorm.forEach((a, i)=>{
+      const s = scoreText(nq, toks, a) - 60;
+      if(s > score){ score = s; via = c.aliases[i]; }
+    });
+    c.conceptNorm.forEach((a, i)=>{
+      const s = scoreText(nq, toks, a) - 75;
+      if(s > score){ score = s; via = c.concepts[i]; }
+    });
+    if(score < 0) continue;
+    score += subjMatch(c, uploadState.subject) * 140;
+    if(uploadState.klass && c.klass === uploadState.klass) score += 90;
+    if(c.old) score -= 70;
+    out.push({ c, score, via });
+  }
+  out.sort((a,b)=> b.score - a.score);
+  // Drop weak tail matches when there is a clearly strong one.
+  const top = out.length ? out[0].score : 0;
+  // Same chapter name in two classes (e.g. "Probability") — keep both, they're different chapters.
+  return out.filter(r=> r.score >= top * 0.62).slice(0, 7);
+}
+
+// ---------- Title composer state ----------
+const TITLE_STYLES = ['Formula Sheet', 'Quick Revision', 'Short Notes', 'Mind Map'];
+let titleState = { chapter:null, style:'', manual:false, autoAliases:[], detected:null, via:'' };
+let suggestActive = -1, suggestResults = [];
+
+function stripStyle(t){
+  return t.replace(new RegExp('\\s+[—-]\\s+(' + TITLE_STYLES.join('|') + ')\\s*$', 'i'), '').trim();
+}
+function composeTitle(){
+  const input = document.getElementById('sheetTitle');
+  const base = (titleState.chapter && !titleState.manual) ? titleState.chapter.name : stripStyle(input.value);
+  if(!base) return;
+  setTitleValue(titleState.style ? `${base} — ${titleState.style}` : base);
+}
+function setTitleValue(v){
+  const input = document.getElementById('sheetTitle');
+  input.value = v;
+  uploadState.title = v;
+  input.classList.remove('title-flash'); void input.offsetWidth; input.classList.add('title-flash');
+  updateTitleWrap();
+  checkPhotoStepReady();
+}
+function updateTitleWrap(){
+  const input = document.getElementById('sheetTitle');
+  input.parentElement.classList.toggle('has-value', !!input.value);
+}
+
+function selectChapter(ch, via){
+  titleState.chapter = ch;
+  titleState.via = via || '';
+  titleState.manual = false;
+  composeTitle();
+  applyChapterAliases(ch);
+  closeSuggest();
+  renderChapterChips(false);
+  renderTagPanel(true);
+}
+
+// Adds the chapter's other names as search tags (and removes the tags a
+// previously picked chapter had added), without touching anything typed by hand.
+function applyChapterAliases(ch){
+  const el = document.getElementById('sheetAliases');
+  let current = el.value.split(',').map(s=>s.trim()).filter(Boolean);
+  const oldAuto = new Set(titleState.autoAliases.map(a=>a.toLowerCase()));
+  current = current.filter(a=> !oldAuto.has(a.toLowerCase()));
+  const have = new Set(current.map(a=>a.toLowerCase()));
+  const add = ch.aliases.filter(a=> !have.has(a.toLowerCase()));
+  titleState.autoAliases = add;
+  const merged = [...current, ...add];
+  el.value = merged.join(', ');
+  uploadState.aliases = merged;
+  const note = document.getElementById('aliasAddedNote');
+  note.textContent = add.length ? `✓ Added ${add.length} search tags so students find this faster` : '';
+  note.classList.remove('show'); void note.offsetWidth; note.classList.add('show');
+}
+
+function renderChapterChips(animate){
+  const wrap = document.getElementById('chapterChips');
+  if(!wrap) return;
+  const { list, note, showClass } = contextChapters();
+  document.getElementById('chapterPickerCtx').textContent =
+    [uploadState.exam, uploadState.subject, uploadState.klass ? 'Class ' + uploadState.klass : 'Class 11–12'].filter(Boolean).join(' · ');
+  document.getElementById('chapterNote').textContent = note;
+  document.getElementById('chapterNote').style.display = note ? 'block' : 'none';
+  if(!list.length){
+    wrap.innerHTML = '<div class="suggest-empty">No chapter list for this subject — type your own title.</div>';
+    return;
+  }
+  const sel = titleState.chapter ? titleState.chapter.id : -1;
+  wrap.innerHTML = list.map((c,i)=> `<button type="button" class="chapter-chip${c.id===sel?' selected':''}" data-id="${c.id}" style="--i:${animate===false?0:Math.min(i,24)};${animate===false?'opacity:1;animation:none;':''}">${escapeHtml(c.name)}${showClass ? `<span class="k">${c.klass}</span>` : ''}${c.old ? '<span class="s-old">older</span>' : ''}</button>`).join('');
+}
+
+function renderStyleChips(){
+  const row = document.getElementById('titleStyleRow');
+  row.innerHTML = '<span class="lbl">Add type:</span>' + TITLE_STYLES.map(s=>
+    `<button type="button" class="style-chip${titleState.style===s?' selected':''}" data-style="${s}">${s}</button>`).join('');
+}
+
+function highlightMatch(name, q){
+  const toks = normTxt(q).split(' ').filter(t=>t.length>1);
+  let html = escapeHtml(name);
+  toks.forEach(t=>{
+    const re = new RegExp('(^|[^a-z])(' + t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'i');
+    html = html.replace(re, (m, a, b)=> `${a}<mark>${b}</mark>`);
+  });
+  return html;
+}
+function openSuggest(q){
+  const list = document.getElementById('titleSuggestList');
+  suggestResults = searchChapters(q);
+  suggestActive = suggestResults.length ? 0 : -1;
+  if(!q.trim()){ closeSuggest(); return; }
+  if(!suggestResults.length){
+    list.innerHTML = `<div class="suggest-empty">No chapter matches “${escapeHtml(q)}” — that's fine, your own title works too.</div>`;
+  } else {
+    list.innerHTML = suggestResults.map((r,i)=>{
+      const c = r.c;
+      return `<div class="suggest-item${i===0?' active':''}" data-idx="${i}" style="--i:${i}">
+        <span class="s-ico" style="background:${SUBJ_COLOR[c.subj]}">${SUBJ_NAME[c.subj][0]}</span>
+        <span class="s-main">
+          <div class="s-name">${highlightMatch(c.name, q)}${c.old ? '<span class="s-old">older NCERT</span>' : ''}</div>
+          <div class="s-meta">Class ${c.klass} · ${SUBJ_NAME[c.subj]}${r.via ? ` · <span class="via">matches “${escapeHtml(r.via)}”</span>` : ''}</div>
+        </span>
+        <span class="s-enter">↵</span>
+      </div>`;
+    }).join('');
+  }
+  list.classList.add('open');
+}
+function closeSuggest(){
+  const list = document.getElementById('titleSuggestList');
+  if(list) list.classList.remove('open');
+  suggestActive = -1;
+}
+function moveSuggest(dir){
+  const items = document.querySelectorAll('#titleSuggestList .suggest-item');
+  if(!items.length) return;
+  suggestActive = (suggestActive + dir + items.length) % items.length;
+  items.forEach((el,i)=> el.classList.toggle('active', i === suggestActive));
+  items[suggestActive].scrollIntoView({ block:'nearest' });
+}
+
+function wireTitleSuggestions(){
+  const input = document.getElementById('sheetTitle');
+  if(input._wired) return;
+  input._wired = true;
+  input.setAttribute('autocomplete', 'off');
+  input.addEventListener('input', ()=>{
+    titleState.manual = true;
+    uploadState.title = input.value;
+    updateTitleWrap();
+    checkPhotoStepReady();
+    openSuggest(stripStyle(input.value));
+    clearTimeout(detectTimer);
+    detectTimer = setTimeout(detectFromTitle, 220);
+  });
+  input.addEventListener('focus', ()=>{ if(input.value && titleState.manual) openSuggest(stripStyle(input.value)); });
+  input.addEventListener('keydown', (e)=>{
+    const open = document.getElementById('titleSuggestList').classList.contains('open');
+    if(!open) return;
+    if(e.key === 'ArrowDown'){ e.preventDefault(); moveSuggest(1); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); moveSuggest(-1); }
+    else if(e.key === 'Enter' && suggestActive >= 0 && suggestResults[suggestActive]){ e.preventDefault(); selectChapter(suggestResults[suggestActive].c, suggestResults[suggestActive].via); }
+    else if(e.key === 'Escape'){ closeSuggest(); }
+  });
+  input.addEventListener('blur', ()=> setTimeout(closeSuggest, 160));
+  document.getElementById('titleSuggestList').addEventListener('mousedown', (e)=>{
+    const item = e.target.closest('.suggest-item');
+    if(!item) return;
+    e.preventDefault();
+    const r = suggestResults[+item.dataset.idx];
+    selectChapter(r.c, r.via);
+  });
+  document.getElementById('titleClearBtn').addEventListener('click', ()=>{
+    input.value = ''; uploadState.title = '';
+    titleState.chapter = null; titleState.manual = false; titleState.detected = null; titleState.via = '';
+    renderTagPanel(true);
+    updateTitleWrap(); checkPhotoStepReady(); renderChapterChips(false);
+    input.focus();
+  });
+  document.getElementById('chapterChips').addEventListener('click', (e)=>{
+    const chip = e.target.closest('.chapter-chip');
+    if(!chip) return;
+    selectChapter(CHAPTERS[+chip.dataset.id]);
+  });
+  document.getElementById('titleStyleRow').addEventListener('click', (e)=>{
+    const b = e.target.closest('.style-chip');
+    if(!b) return;
+    titleState.style = titleState.style === b.dataset.style ? '' : b.dataset.style;
+    renderStyleChips();
+    composeTitle();
+  });
+}
+
+// =====================================================================
+// TOPIC-AWARE TAGS
+// Works out the chapter from whatever the contributor types — a chapter
+// name, a nickname, or one specific concept ("lens maker's formula",
+// "le chatelier", "crossing over") — then offers that chapter's tags as
+// chips: tap one to add it, or "Add all" to add every one at once.
+// All local and instant: no AI download, no server, no Firestore reads.
+// =====================================================================
+let detectTimer = null;
+function detectFromTitle(){
+  if(titleState.chapter && !titleState.manual) return;
+  const q = stripStyle(document.getElementById('sheetTitle').value);
+  const res = q.trim().length >= 3 ? searchChapters(q) : [];
+  let det = null;
+  if(res.length){
+    const gap = res[0].score - (res[1] ? res[1].score : 0);
+    if(res.length === 1 || gap >= 40 || res[0].score >= 860) det = res[0];
+  }
+  const changed = (det ? det.c.id : -1) !== (titleState.detected ? titleState.detected.id : -1);
+  titleState.detected = det ? det.c : null;
+  if(!titleState.chapter || titleState.manual) titleState.via = det ? det.via : '';
+  if(changed) renderTagPanel(true);
+}
+function panelChapter(){ return (titleState.manual ? titleState.detected : titleState.chapter) || titleState.chapter || titleState.detected; }
+function panelTags(ch){
+  if(!ch) return [];
+  const seen = new Set(), out = [];
+  const push = t=>{ const k = t.toLowerCase(); if(t && !seen.has(k)){ seen.add(k); out.push(t); } };
+  if(titleState.via) push(titleState.via);           // the exact concept typed, first
+  ch.aliases.forEach(push);
+  ch.concepts.forEach(push);
+  return out;
+}
+function currentAliasList(){
+  return document.getElementById('sheetAliases').value.split(',').map(s=>s.trim()).filter(Boolean);
+}
+function setAliasList(list){
+  const el = document.getElementById('sheetAliases');
+  el.value = list.join(', ');
+  uploadState.aliases = list.slice();
+}
+function renderTagPanel(animate){
+  const panel = document.getElementById('tagPanel');
+  if(!panel) return;
+  const ch = panelChapter();
+  if(!ch){ panel.classList.remove('open'); return; }
+  const tags = panelTags(ch);
+  const have = new Set(currentAliasList().map(a=> a.toLowerCase()));
+  const added = tags.filter(t=> have.has(t.toLowerCase())).length;
+  const isPicked = titleState.chapter && titleState.chapter.id === ch.id && !titleState.manual;
+  document.getElementById('tagPanelTitle').innerHTML = isPicked
+    ? `Tags for <b>${escapeHtml(ch.name)}</b>`
+    : `Looks like <b>${escapeHtml(ch.name)}</b>`;
+  document.getElementById('tagPanelSub').innerHTML =
+    `Class ${ch.klass} · ${SUBJ_NAME[ch.subj]}` + (titleState.via ? ` · matched “${escapeHtml(titleState.via)}”` : '') +
+    ` · <span class="tp-count">${added}/${tags.length} added</span>`;
+  const addAll = document.getElementById('tagAddAll');
+  addAll.textContent = added === tags.length ? '✓ All added' : `+ Add all ${tags.length - added}`;
+  addAll.disabled = added === tags.length;
+  document.getElementById('tagClear').style.display = added ? '' : 'none';
+  const chips = document.getElementById('tagChips');
+  chips.innerHTML = tags.map((t,i)=>
+    `<button type="button" class="tag-chip${have.has(t.toLowerCase())?' on':''}${i===0 && titleState.via ? ' key' : ''}" data-tag="${escapeHtml(t)}" style="--i:${animate ? Math.min(i,30) : 0};${animate ? '' : 'opacity:1;animation:none;'}"><span class="tc-mark">${have.has(t.toLowerCase())?'✓':'+'}</span>${escapeHtml(t)}</button>`).join('');
+  if(!panel.classList.contains('open')){ panel.classList.add('open'); }
+}
+function toggleTag(tag){
+  let list = currentAliasList();
+  const k = tag.toLowerCase();
+  if(list.some(a=> a.toLowerCase() === k)) list = list.filter(a=> a.toLowerCase() !== k);
+  else list.push(tag);
+  setAliasList(list);
+  renderTagPanel(false);
+}
+function addAllTags(){
+  const ch = panelChapter(); if(!ch) return;
+  const list = currentAliasList();
+  const have = new Set(list.map(a=>a.toLowerCase()));
+  const add = panelTags(ch).filter(t=> !have.has(t.toLowerCase()));
+  setAliasList([...list, ...add]);
+  renderTagPanel(false);
+  document.querySelectorAll('#tagChips .tag-chip').forEach((el,i)=>{
+    el.style.setProperty('--i', Math.min(i,30)); el.classList.add('pulse');
+  });
+  const note = document.getElementById('aliasAddedNote');
+  note.textContent = add.length ? `✓ Added ${add.length} tags in one go` : '';
+  note.classList.remove('show'); void note.offsetWidth; note.classList.add('show');
+}
+function clearPanelTags(){
+  const ch = panelChapter(); if(!ch) return;
+  const drop = new Set(panelTags(ch).map(t=> t.toLowerCase()));
+  setAliasList(currentAliasList().filter(a=> !drop.has(a.toLowerCase())));
+  renderTagPanel(false);
+}
+
+// Autocomplete inside the "Other names" box: suggests known tags for the
+// word being typed after the last comma — this chapter's tags first.
+let tagSuggest = [], tagSuggestActive = -1;
+function openTagSuggest(){
+  const el = document.getElementById('sheetAliases');
+  const list = document.getElementById('tagSuggestList');
+  const seg = el.value.split(',').pop().trim();
+  const nq = normTxt(seg);
+  if(nq.length < 2){ list.classList.remove('open'); tagSuggest = []; return; }
+  const have = new Set(currentAliasList().slice(0, -1).map(a=>a.toLowerCase()));
+  const ch = panelChapter();
+  const scored = [];
+  for(const it of ALL_TAGS){
+    if(have.has(it.t.toLowerCase())) continue;
+    let sc = -1;
+    if(it.n.startsWith(nq)) sc = 300;
+    else if((' ' + it.n).includes(' ' + nq)) sc = 200;
+    if(sc < 0) continue;
+    if(ch && it.ch.id === ch.id) sc += 200;
+    else if(subjMatch(it.ch, uploadState.subject) === 2) sc += 80;
+    sc -= it.n.length * 0.5;
+    scored.push({ it, sc });
+  }
+  scored.sort((a,b)=> b.sc - a.sc);
+  tagSuggest = scored.slice(0, 6).map(x=> x.it);
+  tagSuggestActive = tagSuggest.length ? 0 : -1;
+  if(!tagSuggest.length){ list.classList.remove('open'); return; }
+  list.innerHTML = tagSuggest.map((it,i)=> `<div class="suggest-item${i===0?' active':''}" data-idx="${i}" style="--i:${i}">
+      <span class="s-ico" style="background:${SUBJ_COLOR[it.ch.subj]}">${SUBJ_NAME[it.ch.subj][0]}</span>
+      <span class="s-main"><div class="s-name">${highlightMatch(it.t, seg)}</div><div class="s-meta">${escapeHtml(it.ch.name)} · Class ${it.ch.klass}</div></span>
+      <span class="s-enter">↵</span></div>`).join('');
+  list.classList.add('open');
+}
+function pickTagSuggest(i){
+  const it = tagSuggest[i]; if(!it) return;
+  const parts = currentAliasList();
+  const el = document.getElementById('sheetAliases');
+  const endsWithComma = /,\s*$/.test(el.value);
+  if(!endsWithComma) parts.pop();
+  parts.push(it.t);
+  setAliasList(parts);
+  el.value = parts.join(', ') + ', ';
+  document.getElementById('tagSuggestList').classList.remove('open');
+  renderTagPanel(false);
+  el.focus();
+}
+function wireTagPanel(){
+  const el = document.getElementById('sheetAliases');
+  if(el._tagWired) return;
+  el._tagWired = true;
+  el.setAttribute('autocomplete', 'off');
+  el.addEventListener('input', ()=>{ openTagSuggest(); renderTagPanel(false); });
+  el.addEventListener('keydown', (e)=>{
+    const list = document.getElementById('tagSuggestList');
+    if(!list.classList.contains('open')) return;
+    const items = list.querySelectorAll('.suggest-item');
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault();
+      tagSuggestActive = (tagSuggestActive + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items.forEach((n,i)=> n.classList.toggle('active', i === tagSuggestActive));
+    } else if(e.key === 'Enter' || e.key === 'Tab'){
+      if(tagSuggestActive >= 0){ e.preventDefault(); pickTagSuggest(tagSuggestActive); }
+    } else if(e.key === 'Escape'){ list.classList.remove('open'); }
+  });
+  el.addEventListener('blur', ()=> setTimeout(()=> document.getElementById('tagSuggestList').classList.remove('open'), 160));
+  document.getElementById('tagSuggestList').addEventListener('mousedown', (e)=>{
+    const item = e.target.closest('.suggest-item'); if(!item) return;
+    e.preventDefault(); pickTagSuggest(+item.dataset.idx);
+  });
+  document.getElementById('tagChips').addEventListener('click', (e)=>{
+    const chip = e.target.closest('.tag-chip'); if(!chip) return;
+    toggleTag(chip.dataset.tag);
+  });
+  document.getElementById('tagAddAll').addEventListener('click', addAllTags);
+  document.getElementById('tagClear').addEventListener('click', clearPanelTags);
+}
+
+// =====================================================================
+// DRAG TO REORDER — pointer events, so it works with mouse, touch and pen.
+// Other items glide out of the way (FLIP animation). Positions are read
+// with offsetLeft/offsetTop, which ignore transforms, so items mid-animation
+// never confuse the hit-testing.
+// =====================================================================
+function flipMove(container, skip, mutate){
+  const els = [...container.querySelectorAll('.sortable-item')].filter(el=> el !== skip);
+  const first = new Map(els.map(el=> [el, { x:el.offsetLeft, y:el.offsetTop }]));
+  mutate();
+  els.forEach(el=>{
+    const f = first.get(el);
+    const dx = f.x - el.offsetLeft, dy = f.y - el.offsetTop;
+    if(!dx && !dy) return;
+    el.style.transition = 'none';
+    el.style.transform = `translate(${dx}px, ${dy}px)`;
+    void el.offsetWidth;
+    el.style.transition = 'transform .3s cubic-bezier(.16,1,.3,1)';
+    el.style.transform = '';
+  });
+}
+function makeSortable(container, onDrop){
+  if(container._sortable) return;
+  container._sortable = true;
+  let d = null;
+  container.addEventListener('pointerdown', (e)=>{
+    const item = e.target.closest('.sortable-item');
+    if(!item || !container.contains(item) || e.target.closest('button')) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    const r = item.getBoundingClientRect();
+    d = { item, id:e.pointerId, sx:e.clientX, sy:e.clientY, ox:e.clientX - r.left, oy:e.clientY - r.top, active:false };
+  });
+  const move = (e)=>{
+    if(!d || e.pointerId !== d.id) return;
+    if(!d.active){
+      if(Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6) return;
+      d.active = true;
+      d.item.classList.add('dragging');
+      container.classList.add('is-sorting');
+      if(navigator.vibrate) try{ navigator.vibrate(8); }catch(_){}
+    }
+    e.preventDefault();
+    const cr = container.getBoundingClientRect();
+    const px = e.clientX - cr.left + container.scrollLeft, py = e.clientY - cr.top + container.scrollTop;
+    const items = [...container.querySelectorAll('.sortable-item')];
+    const over = items.find(el=> el !== d.item &&
+      px >= el.offsetLeft && px <= el.offsetLeft + el.offsetWidth &&
+      py >= el.offsetTop && py <= el.offsetTop + el.offsetHeight);
+    if(over){
+      const before = items.indexOf(over) < items.indexOf(d.item);
+      flipMove(container, d.item, ()=> container.insertBefore(d.item, before ? over : over.nextSibling));
+    }
+    // follow the pointer, relative to the item's (possibly new) layout slot
+    const lx = cr.left + d.item.offsetLeft - container.scrollLeft, ly = cr.top + d.item.offsetTop - container.scrollTop;
+    d.item.style.transform = `translate(${e.clientX - d.ox - lx}px, ${e.clientY - d.oy - ly}px) scale(1.07) rotate(-2deg)`;
+  };
+  const end = (e)=>{
+    if(!d || e.pointerId !== d.id) return;
+    const { item, active } = d;
+    d = null;
+    if(!active) return;
+    item.classList.remove('dragging');
+    item.classList.add('settling');
+    item.style.transform = '';
+    container.classList.remove('is-sorting');
+    setTimeout(()=> item.classList.remove('settling'), 280);
+    item.addEventListener('click', ev=>{ ev.stopPropagation(); ev.preventDefault(); }, { capture:true, once:true });
+    const order = [...container.querySelectorAll('.sortable-item')].map(el=> +el.dataset.index);
+    if(order.some((v,i)=> v !== i)) onDrop(order);
+  };
+  window.addEventListener('pointermove', move, { passive:false });
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+}
+function reorderByIndexes(arr, order){ return order.map(i=> arr[i]); }
+
 // ================= UPLOAD WIZARD =================
 let uploadState = { exam:null, subject:null, klass:null, images:[], thumbnail:null, title:'', aliases:[] };
 const WIZARD_STEPS = ['exam','subject','class','photo','thumbnail','preview','terms'];
@@ -2402,6 +3524,11 @@ document.getElementById('iconNEET').innerHTML = SUBJECT_ICONS.neet;
 
 document.getElementById('openUploadBtn').addEventListener('click', ()=>{
   uploadState = { exam:null, subject:null, klass:null, images:[], thumbnail:null, title:'', aliases:[], _thumbSource:null };
+  titleState = { chapter:null, style:'', manual:false, autoAliases:[], detected:null, via:'' };
+  renderTagPanel(true);
+  document.getElementById('aliasAddedNote').textContent = '';
+  document.getElementById('sortHint').style.display = 'none';
+  document.getElementById('sheetTitle').parentElement.classList.remove('has-value');
   autoThumbState = { styleId:'paper', text:'', decorId:'none', _renderToken:0 };
   document.getElementById('fileInput').value = '';
   document.getElementById('thumbFileInput').value = '';
@@ -2438,11 +3565,25 @@ function updateWizardProgress(step){
   const idx = WIZARD_STEPS.indexOf(step);
   document.querySelectorAll('#wizardProgress .dot').forEach((d,i)=>{
     d.classList.toggle('done', i <= idx);
+    d.classList.toggle('current', i === idx);
   });
 }
 
+let lastWizardStep = 'exam';
 window.goToStep = function(step){
+  const back = WIZARD_STEPS.indexOf(step) < WIZARD_STEPS.indexOf(lastWizardStep);
+  lastWizardStep = step;
   document.querySelectorAll('.modal-step').forEach(s=> s.style.display='none');
+  const stepEl = document.getElementById('step-'+step);
+  stepEl.classList.remove('dir-back');
+  if(back){ void stepEl.offsetWidth; stepEl.classList.add('dir-back'); }
+  if(step === 'photo'){
+    wireTitleSuggestions();
+    wireTagPanel();
+    renderTagPanel(false);
+    renderChapterChips(true);
+    renderStyleChips();
+  }
   if(step === 'thumbnail'){
     renderThumbPageChoices();
     initAutoThumbStep();
@@ -2472,27 +3613,34 @@ window.goToStep = function(step){
   if(WIZARD_STEPS.includes(step)) updateWizardProgress(step);
 };
 
+// Brief "picked" pop on the tapped card before moving to the next step.
+function pickThen(evt, next){
+  const card = evt && evt.target && evt.target.closest ? evt.target.closest('.choice-card') : null;
+  if(!card){ next(); return; }
+  card.classList.add('picked');
+  setTimeout(next, 180);
+}
 window.selectExam = function(exam){
   uploadState.exam = exam;
   const grid = document.getElementById('subjectGrid');
-  grid.innerHTML = SUBJECTS[exam].map(s=>
-    `<div class="choice-card" onclick="selectSubject('${s.k}')"><span class="icon">${SUBJECT_ICONS[s.i]}</span>${s.k}</div>`
+  grid.innerHTML = SUBJECTS[exam].map((s,i)=>
+    `<div class="choice-card" style="--i:${i}" onclick="selectSubject('${s.k}', this)"><span class="icon">${SUBJECT_ICONS[s.i]}</span>${s.k}</div>`
   ).join('');
-  goToStep('subject');
+  pickThen(window.event, ()=> goToStep('subject'));
 };
 
 window.selectSubject = function(subject){
   uploadState.subject = subject;
   const grid = document.getElementById('classGrid');
-  grid.innerHTML = CLASSES.map(c=>
-    `<div class="choice-card" onclick="selectClass('${c}')">Class ${c}</div>`
+  grid.innerHTML = CLASSES.map((c,i)=>
+    `<div class="choice-card" style="--i:${i}" onclick="selectClass('${c}')">Class ${c}</div>`
   ).join('');
-  goToStep('class');
+  pickThen(window.event, ()=> goToStep('class'));
 };
 
 window.selectClass = function(klass){
   uploadState.klass = klass; // null when "Skip — all classes" is chosen
-  goToStep('photo');
+  pickThen(window.event, ()=> goToStep('photo'));
 };
 
 const fileInput = document.getElementById('fileInput');
@@ -2604,20 +3752,38 @@ async function renderPdfPagesToImages(file, perPageBudget){
 const MAX_PAGES = 8;
 const pageStrip = document.getElementById('pageStrip');
 
-function renderPageStrip(){
+function renderPageStrip(newFrom){
   pageStrip.innerHTML = uploadState.images.map((src,i)=>
-    `<div class="page-thumb"><img src="${src}"><span class="page-num">${i+1}</span><button class="page-remove" onclick="removePage(${i})" aria-label="Remove page ${i+1}">✕</button></div>`
+    `<div class="page-thumb sortable-item${newFrom!=null && i>=newFrom ? ' is-new' : ''}" data-index="${i}"><img src="${src}" draggable="false" alt=""><span class="page-num">${i+1}</span><button class="page-remove" onclick="removePage(${i})" aria-label="Remove page ${i+1}">✕</button></div>`
   ).join('');
+  document.getElementById('sortHint').style.display = uploadState.images.length > 1 ? 'flex' : 'none';
 }
+makeSortable(pageStrip, (order)=>{
+  uploadState.images = reorderByIndexes(uploadState.images, order);
+  // let the settle animation finish, then repaint with the new numbering
+  setTimeout(()=> renderPageStrip(), 290);
+});
 
 window.removePage = function(index){
-  uploadState.images.splice(index,1);
-  renderPageStrip();
-  checkPhotoStepReady();
+  const el = pageStrip.querySelector(`.sortable-item[data-index="${index}"]`);
+  const done = ()=>{
+    uploadState.images.splice(index,1);
+    renderPageStrip();
+    checkPhotoStepReady();
+  };
+  if(el){ el.classList.add('removing'); setTimeout(done, 200); } else done();
 };
 
 fileInput.addEventListener('change', (e)=>{
-  const files = Array.from(e.target.files || []);
+  handleFiles(Array.from(e.target.files || []));
+  fileInput.value = '';
+});
+// Drag-and-drop files straight onto the drop zone (desktop).
+['dragenter','dragover'].forEach(t=> dropzone.addEventListener(t, (e)=>{ e.preventDefault(); dropzone.classList.add('drag-over'); }));
+['dragleave','drop'].forEach(t=> dropzone.addEventListener(t, (e)=>{ e.preventDefault(); dropzone.classList.remove('drag-over'); }));
+dropzone.addEventListener('drop', (e)=> handleFiles(Array.from(e.dataTransfer.files || [])));
+
+function handleFiles(files){
   if(!files.length) return;
 
   // Share the document's total byte budget evenly across the max page count,
@@ -2663,8 +3829,9 @@ fileInput.addEventListener('change', (e)=>{
           if(pageImages.length > roomNow){
             toast(`Only added ${roomNow} more page(s) from that PDF — ${MAX_PAGES} pages max per sheet`, true);
           }
+          const from = uploadState.images.length;
           toAdd.forEach(dataUrl=> uploadState.images.push(dataUrl));
-          renderPageStrip();
+          renderPageStrip(from);
           checkPhotoStepReady();
         }catch(err){
           console.error(err);
@@ -2678,7 +3845,7 @@ fileInput.addEventListener('change', (e)=>{
         try{
           const dataUrl = await fitImageToBudget(file, perPageBudget);
           uploadState.images.push(dataUrl);
-          renderPageStrip();
+          renderPageStrip(uploadState.images.length - 1);
           checkPhotoStepReady();
         }catch(err){
           console.error(err);
@@ -2688,9 +3855,7 @@ fileInput.addEventListener('change', (e)=>{
       }
     }
   })();
-
-  fileInput.value = '';
-});
+}
 document.getElementById('sheetTitle').addEventListener('input', (e)=>{
   uploadState.title = e.target.value;
   checkPhotoStepReady();
@@ -3236,4 +4401,3 @@ window.submitUpload = async function(){
 
 </body>
 </html>
-
